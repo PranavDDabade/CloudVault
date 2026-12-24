@@ -1,3 +1,5 @@
+import { Archive, Code, File, FileText, Image, Music, Presentation, Table, Video } from 'lucide-react';
+
 /**
  * Get icon name and color for a file based on its type/extension
  */
@@ -97,3 +99,18 @@ export const FILE_TYPE_FILTERS = [
   { label: 'Archives', value: 'archive' },
   { label: 'Code', value: 'code' },
 ];
+
+const ICONS = {
+  archive: Archive,
+  code: Code,
+  file: File,
+  'file-text': FileText,
+  image: Image,
+  music: Music,
+  presentation: Presentation,
+  table: Table,
+  video: Video,
+};
+
+/** Icon component for a name returned by getFileIcon */
+export const getIconComponent = (name) => ICONS[name] || File;

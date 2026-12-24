@@ -9,7 +9,7 @@ export const fileService = {
     }),
 
   // Fetch
-  getFiles: (params) => api.get('/files', { params }),
+  getFiles: (params, signal) => api.get('/files', { params, signal }),
   getFile: (id) => api.get(`/files/${id}`),
   getRecentFiles: () => api.get('/files/recent'),
   getTrash: (params) => api.get('/files/trash', { params }),

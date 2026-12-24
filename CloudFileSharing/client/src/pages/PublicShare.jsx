@@ -2,10 +2,9 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Lock, Download, AlertTriangle, ZoomIn, ZoomOut } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { shareService } from '../services/shareService';
 import { formatBytes } from '../utils/formatters';
-import { getFileIcon } from '../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../utils/fileIcons';
 import toast from 'react-hot-toast';
 import Logo from '../components/ui/Logo';
 
@@ -169,7 +168,7 @@ function PublicShare() {
   const canPreview = (isImage || isVideo || isAudio || isPdf) && file.previewUrl;
 
   const fileIcon = getFileIcon(file);
-  const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')] || LucideIcons.File;
+  const LIcon = getIconComponent(fileIcon.icon);
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', display: 'flex', flexDirection: 'column', position: 'relative' }}>

@@ -260,10 +260,10 @@ exports.resetPassword = async (req, res, next) => {
 // ── Get Current User ──────────────────────────────────────────────────────────
 exports.getMe = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
-    if (!user) return res.status(404).json({ success: false, message: 'User not found.' });
-
-    const userObj = user.toObject();
+    // `protect` has just loaded this user, so there is no need to fetch it again
+    const userObj = req.user.toObject();
+    delete userObj.emailVerifyToken;
+    delete userObj.resetPasswordToken;
     if (userObj.avatarKey) {
       try {
         const { getSignedDownloadUrl } = require('../services/s3Service');

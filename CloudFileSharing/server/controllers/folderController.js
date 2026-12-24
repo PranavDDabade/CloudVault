@@ -72,8 +72,10 @@ exports.getFolders = async (req, res, next) => {
     // Add file counts and subfolders count
     const foldersWithCounts = await Promise.all(
       folders.map(async (folder) => {
-        const fileCount = await File.countDocuments({ folder: folder._id, isDeleted: false });
-        const subfolderCount = await Folder.countDocuments({ parent: folder._id, isDeleted: false });
+        const [fileCount, subfolderCount] = await Promise.all([
+          File.countDocuments({ folder: folder._id, isDeleted: false }),
+          Folder.countDocuments({ parent: folder._id, isDeleted: false }),
+        ]);
         return { ...folder, fileCount, subfolderCount };
       })
     );

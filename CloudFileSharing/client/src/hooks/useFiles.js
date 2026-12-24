@@ -1,53 +1,43 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { fileService } from '../services/fileService';
+import { readCache, writeCache } from '../utils/pageCache';
 import toast from 'react-hot-toast';
 
-export const useFiles = (initialParams = {}) => {
-  const [files, setFiles] = useState([]);
-  const [loading, setLoading] = useState(true);
+const isAborted = (err) => err.code === 'ERR_CANCELED' || err.name === 'CanceledError';
+
+export const useFiles = ({ folderId, fileType, sort, search } = {}) => {
+  // The plain "My Files" view is remembered so it can be drawn immediately
+  const cacheKey = folderId === 'root' && !fileType && !search && sort === '-createdAt' ? 'my-files' : null;
+  const [files, setFiles] = useState(() => (cacheKey && readCache(cacheKey)) || []);
+  const [loading, setLoading] = useState(() => !(cacheKey && readCache(cacheKey)));
   const [error, setError] = useState(null);
-  const [pagination, setPagination] = useState(null);
-  const [params, setParams] = useState({ page: 1, limit: 20, ...initialParams });
   const abortRef = useRef(null);
 
-  // Sync internal params state with incoming initialParams changes
-  useEffect(() => {
-    setParams((prev) => ({
-      ...prev,
-      page: 1,
-      folderId: initialParams.folderId,
-      fileType: initialParams.fileType,
-      sort: initialParams.sort,
-      search: initialParams.search,
-    }));
-  }, [initialParams.folderId, initialParams.fileType, initialParams.sort, initialParams.search]);
+  const fetchFiles = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
-  const fetchFiles = useCallback(async (queryParams = params) => {
-    if (abortRef.current) abortRef.current.abort();
-    abortRef.current = new AbortController();
-
-    setLoading(true);
+    if (!(cacheKey && readCache(cacheKey))) setLoading(true);
     setError(null);
     try {
-      const { data } = await fileService.getFiles(queryParams);
+      const { data } = await fileService.getFiles(
+        { page: 1, limit: 20, folderId, fileType, sort, search },
+        controller.signal
+      );
       setFiles(data.files || []);
-      setPagination(data.pagination || null);
+      if (cacheKey) writeCache(cacheKey, data.files || []);
     } catch (err) {
-      if (err.name !== 'CanceledError') {
-        setError(err.message || 'Failed to load files');
-      }
-    } finally {
-      setLoading(false);
+      if (isAborted(err)) return;
+      setError(err.message || 'Failed to load files');
     }
-  }, [params]);
+    if (abortRef.current === controller) setLoading(false);
+  }, [folderId, fileType, sort, search, cacheKey]);
 
   useEffect(() => {
-    fetchFiles(params);
-  }, [params]);
-
-  const updateParams = useCallback((newParams) => {
-    setParams((prev) => ({ ...prev, ...newParams, page: 1 }));
-  }, []);
+    fetchFiles();
+    return () => abortRef.current?.abort();
+  }, [fetchFiles]);
 
   const deleteFile = useCallback(async (id) => {
     try {
@@ -86,7 +76,7 @@ export const useFiles = (initialParams = {}) => {
   }, []);
 
   return {
-    files, loading, error, pagination, params,
-    fetchFiles, updateParams, deleteFile, toggleFavorite, renameFile, addFiles,
+    files, loading, error,
+    fetchFiles, deleteFile, toggleFavorite, renameFile, addFiles,
   };
 };

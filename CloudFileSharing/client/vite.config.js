@@ -27,25 +27,12 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
+        // Everything else is split automatically, so a page only loads what it uses
         manualChunks(id) {
-          if (id.includes('node_modules')) {
-            if (id.includes('react/') || id.includes('react-dom/')) {
-              return 'react-core';
-            }
-            if (id.includes('react-router')) {
-              return 'react-router';
-            }
-            if (id.includes('framer-motion')) {
-              return 'ui-framer';
-            }
-            if (id.includes('lucide-react')) {
-              return 'ui-icons';
-            }
-            if (id.includes('recharts')) {
-              return 'charts';
-            }
-            return 'vendor';
-          }
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react-core';
+          if (/node_modules\/react-router(-dom)?\//.test(id)) return 'react-router';
+          if (/node_modules\/(framer-motion|motion-dom|motion-utils)\//.test(id)) return 'ui-framer';
+          if (/node_modules\/lucide-react\//.test(id)) return 'ui-icons';
         },
       },
     },

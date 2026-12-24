@@ -171,18 +171,20 @@ exports.deleteAccount = async (req, res, next) => {
 // ── Get Storage Stats ─────────────────────────────────────────────────────────
 exports.getStorageStats = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
+    const user = req.user; // already loaded by `protect`
+    const owner = user._id;
 
-    const fileTypeStats = await File.aggregate([
-      { $match: { owner: req.user._id, isDeleted: false } },
-      { $group: { _id: '$fileType', count: { $sum: 1 }, totalSize: { $sum: '$size' } } },
-      { $sort: { totalSize: -1 } },
+    const [fileTypeStats, totalFiles, trashFiles, totalFolders, trashFolders] = await Promise.all([
+      File.aggregate([
+        { $match: { owner, isDeleted: false } },
+        { $group: { _id: '$fileType', count: { $sum: 1 }, totalSize: { $sum: '$size' } } },
+        { $sort: { totalSize: -1 } },
+      ]),
+      File.countDocuments({ owner, isDeleted: false }),
+      File.countDocuments({ owner, isDeleted: true }),
+      Folder.countDocuments({ owner, isDeleted: false }),
+      Folder.countDocuments({ owner, isDeleted: true }),
     ]);
-
-    const totalFiles = await File.countDocuments({ owner: req.user._id, isDeleted: false });
-    const trashFiles = await File.countDocuments({ owner: req.user._id, isDeleted: true });
-    const totalFolders = await Folder.countDocuments({ owner: req.user._id, isDeleted: false });
-    const trashFolders = await Folder.countDocuments({ owner: req.user._id, isDeleted: true });
 
     res.status(200).json({
       success: true,

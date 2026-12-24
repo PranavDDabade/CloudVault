@@ -4,9 +4,8 @@ import {
   Star, Download, Trash2, Share2, Copy, Edit2,
   MoreVertical, Eye, FolderInput,
 } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { formatBytes, formatDate, truncateFilename } from '../../utils/formatters';
-import { getFileIcon } from '../../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../../utils/fileIcons';
 import { fileService } from '../../services/fileService';
 import toast from 'react-hot-toast';
 
@@ -55,8 +54,7 @@ const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPrevi
   const isVideo = file.mimeType?.startsWith('video/') && file.previewUrl;
   const isPdf = file.mimeType === 'application/pdf' && file.previewUrl;
 
-  const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')]
-    || LucideIcons.File;
+  const LIcon = getIconComponent(fileIcon.icon);
 
   const openMenu = (e) => {
     e.stopPropagation();
@@ -119,7 +117,7 @@ const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPrevi
           onClick={() => onSelect?.(file._id)}
           onDoubleClick={() => onPreview?.(file)}
           layout
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}

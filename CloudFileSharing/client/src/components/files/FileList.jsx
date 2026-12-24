@@ -4,9 +4,8 @@ import {
   Star, Download, Trash2, Share2, Copy, Edit2,
   Eye, FolderInput, MoreVertical, Check,
 } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { formatBytes, formatDate, truncateFilename } from '../../utils/formatters';
-import { getFileIcon } from '../../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../../utils/fileIcons';
 import { fileService } from '../../services/fileService';
 import toast from 'react-hot-toast';
 
@@ -71,7 +70,7 @@ const FileList = ({
           const fileIcon = getFileIcon(file);
           const isSelected = selectedIds.includes(file._id);
           const isHighlighted = highlightedFileId === file._id;
-          const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')] || LucideIcons.File;
+          const LIcon = getIconComponent(fileIcon.icon);
 
           return (
             <motion.div

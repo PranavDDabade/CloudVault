@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Trash2, RotateCcw, Trash as TrashIcon, AlertTriangle } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
+import { Folder } from 'lucide-react';
 import { fileService } from '../services/fileService';
 import { folderService } from '../services/folderService';
 import { EmptyState, SkeletonRow } from '../components/ui/index.jsx';
 import Modal from '../components/ui/Modal';
 import PageHeader from '../components/ui/PageHeader';
 import { formatBytes, formatDate } from '../utils/formatters';
-import { getFileIcon } from '../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../utils/fileIcons';
 import toast from 'react-hot-toast';
 
 const Trash = () => {
@@ -83,7 +83,7 @@ const Trash = () => {
       {items.length > 0 && (
         <div className="card card-sm tone tone-butter" style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: 'var(--gap-grid)', padding: '14px 20px' }}>
           <AlertTriangle size={18} style={{ flexShrink: 0 }} />
-          <p style={{ fontSize: '14px' }}>Items stay here until you restore them or delete them forever.</p>
+          <p style={{ fontSize: '14px' }}>Files are deleted permanently after 30 days in Trash. Restore anything you want to keep.</p>
         </div>
       )}
 
@@ -101,8 +101,8 @@ const Trash = () => {
                 : getFileIcon(item);
               
               const LIcon = isFolder
-                ? LucideIcons.Folder
-                : (LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')] || LucideIcons.File);
+                ? Folder
+                : getIconComponent(fileIcon.icon);
 
               return (
                 <motion.div key={item._id}

@@ -1,12 +1,12 @@
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import { Share2, Eye, Download } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
+import { Folder } from 'lucide-react';
 import { shareService } from '../../services/shareService';
 import { EmptyState, SkeletonRow } from '../ui/index.jsx';
 const FilePreview = lazy(() => import('./FilePreview'));
 import { formatBytes, formatDate, formatShortDate } from '../../utils/formatters';
-import { getFileIcon } from '../../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../../utils/fileIcons';
 import toast from 'react-hot-toast';
 
 const SharedWithMeTab = () => {
@@ -49,8 +49,8 @@ const SharedWithMeTab = () => {
             : getFileIcon(item);
             
           const LIcon = isFolder
-            ? LucideIcons.Folder
-            : (LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')] || LucideIcons.File);
+            ? Folder
+            : getIconComponent(fileIcon.icon);
 
           return (
             <motion.div

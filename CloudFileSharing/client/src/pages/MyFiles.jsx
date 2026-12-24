@@ -17,6 +17,7 @@ import { EmptyState, SkeletonCard } from '../components/ui/index.jsx';
 const SharedWithMeTab = lazy(() => import('../components/files/SharedWithMeTab'));
 import { fileService } from '../services/fileService';
 import { folderService } from '../services/folderService';
+import { readCache, writeCache } from '../utils/pageCache';
 import { FILE_TYPE_FILTERS } from '../utils/fileIcons';
 import toast from 'react-hot-toast';
 
@@ -49,7 +50,7 @@ const MyFiles = () => {
   const [newFolderName, setNewFolderName] = useState('');
   
   // Folder states
-  const [folders, setFolders] = useState([]);
+  const [folders, setFolders] = useState(() => (!currentFolder && readCache('my-folders')) || []);
   const [foldersLoading, setFoldersLoading] = useState(false);
   const [breadcrumbs, setBreadcrumbs] = useState([]);
   
@@ -113,6 +114,7 @@ const MyFiles = () => {
         } else {
           const { data } = await folderService.getFolders({ parentId: 'root' });
           setFolders(data.folders || []);
+          writeCache('my-folders', data.folders || []);
           setBreadcrumbs([]);
         }
       }
@@ -129,7 +131,7 @@ const MyFiles = () => {
   }, [currentFolder, debouncedSearch, uploadSuccessTrigger]);
 
   useEffect(() => {
-    fetchFiles();
+    if (uploadSuccessTrigger) fetchFiles(); // the first load is handled by useFiles
   }, [uploadSuccessTrigger]);
 
   const handleSelect = useCallback((id) => {

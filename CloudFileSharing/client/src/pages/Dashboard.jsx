@@ -15,6 +15,7 @@ import FolderCard from '../components/files/FolderCard';
 const FilePreview = lazy(() => import('../components/files/FilePreview'));
 const ShareModal = lazy(() => import('../components/sharing/ShareModal'));
 import Modal from '../components/ui/Modal';
+import { readCache, writeCache } from '../utils/pageCache';
 import { formatBytes } from '../utils/formatters';
 import toast from 'react-hot-toast';
 
@@ -29,10 +30,11 @@ const Dashboard = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { openUpload } = useOutletContext() || {};
-  const [stats, setStats] = useState(null);
-  const [recentFiles, setRecentFiles] = useState([]);
-  const [recentFolders, setRecentFolders] = useState([]);
-  const [storageStats, setStorageStats] = useState(null);
+  const [stats, setStats] = useState(() => readCache('dash-stats'));
+  const [recentFiles, setRecentFiles] = useState(() => readCache('dash-files') || []);
+  const [recentFolders, setRecentFolders] = useState(() => readCache('dash-folders') || []);
+  const [filesLoading, setFilesLoading] = useState(true);
+  const [foldersLoading, setFoldersLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [previewFile, setPreviewFile] = useState(null);
   const [shareFile, setShareFile] = useState(null);
@@ -42,33 +44,32 @@ const Dashboard = () => {
   const [newName, setNewName] = useState('');
 
   const load = async () => {
-    try {
-      const [recentRes, storageRes, recentFoldersRes] = await Promise.all([
-        fileService.getRecentFiles(),
-        api.get('/users/storage-stats'),
-        folderService.getFolders({ limit: 4, sort: '-createdAt' }),
-      ]);
-      setRecentFiles(recentRes.data.files || []);
-      setRecentFolders(recentFoldersRes.data.folders || []);
-      setStorageStats(storageRes.data.stats);
-      setStats({
-        totalFiles: storageRes.data.stats.totalFiles,
-        storageUsed: user?.storageUsed || 0,
-        storageLimit: user?.storageLimit || 1,
-        trashFiles: storageRes.data.stats.trashFiles,
-        totalFolders: storageRes.data.stats.totalFolders || 0,
-        trashFolders: storageRes.data.stats.trashFolders || 0,
-      });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
+    // Each tile fills in as soon as its own data arrives
+    const results = await Promise.allSettled([
+      fileService.getRecentFiles().then(({ data }) => {
+        setRecentFiles(data.files || []);
+        setFilesLoading(false);
+        writeCache('dash-files', data.files || []);
+      }),
+      folderService.getFolders({ limit: 4, sort: '-createdAt' }).then(({ data }) => {
+        setRecentFolders(data.folders || []);
+        setFoldersLoading(false);
+        writeCache('dash-folders', data.folders || []);
+      }),
+      api.get('/users/storage-stats').then(({ data }) => {
+        setStats(data.stats);
+        writeCache('dash-stats', data.stats);
+      }),
+    ]);
+    results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason));
+    setFilesLoading(false);
+    setFoldersLoading(false);
+    setLoading(false);
   };
 
   useEffect(() => {
     load();
-  }, [user]);
+  }, [user?._id, user?.storageUsed]);
 
   const handleRenameSubmit = async () => {
     if (!newName.trim() || !renameItem) return;
@@ -88,9 +89,8 @@ const Dashboard = () => {
     }
   };
 
-  const storagePercent = stats
-    ? Math.round((stats.storageUsed / stats.storageLimit) * 100)
-    : 0;
+  const storageUsed = user?.storageUsed || 0;
+  const storagePercent = user?.storageLimit ? Math.round((storageUsed / user.storageLimit) * 100) : 0;
 
   const handleDeleteFolder = useCallback(async (id) => {
     await folderService.deleteFolder(id);
@@ -124,14 +124,14 @@ const Dashboard = () => {
     setNewName(f.name);
   }, []);
 
-  const types = [...(storageStats?.fileTypeStats || [])]
+  const types = [...(stats?.fileTypeStats || [])]
     .sort((a, b) => b.totalSize - a.totalSize)
     .slice(0, 5);
 
   const STAT_CARDS = [
     { title: 'Total files', value: stats?.totalFiles ?? '–', icon: Files, tone: 'lilac' },
     { title: 'Folders', value: stats?.totalFolders ?? '–', icon: FolderOpen, tone: 'mint' },
-    { title: 'Space used', value: formatBytes(stats?.storageUsed || 0), icon: HardDrive, tone: 'butter' },
+    { title: 'Space used', value: formatBytes(storageUsed), icon: HardDrive, tone: 'butter' },
     { title: 'In trash', value: (stats?.trashFiles ?? 0) + (stats?.trashFolders ?? 0), icon: Trash2 },
   ];
 
@@ -161,7 +161,7 @@ const Dashboard = () => {
             <div>
               <h2 style={{ fontSize: '20px' }}>Storage overview</h2>
               <p style={{ fontSize: '14px' }}>
-                {formatBytes(user?.storageUsed || 0)} used of {formatBytes(user?.storageLimit || 0)}
+                {formatBytes(storageUsed)} used of {formatBytes(user?.storageLimit || 0)}
               </p>
             </div>
             <p style={{ fontFamily: 'var(--font-head)', fontSize: '34px', fontWeight: 600, lineHeight: 1 }}>{storagePercent}%</p>
@@ -183,14 +183,14 @@ const Dashboard = () => {
                 </div>
               ))}
             </div>
-          ) : (
+          ) : stats && (
             <p style={{ fontSize: '14px' }}>Upload a file to see your storage split by type.</p>
           )}
         </section>
 
         {/* Stats */}
         <section className="s-6 stat-grid" aria-label="Vault statistics">
-          {loading
+          {loading && !stats
             ? [1, 2, 3, 4].map(i => <SkeletonCard key={i} />)
             : STAT_CARDS.map((card, i) => <StatsCard key={card.title} {...card} index={i} />)
           }
@@ -216,7 +216,7 @@ const Dashboard = () => {
                 />
               ))}
             </div>
-          ) : !loading && (
+          ) : !foldersLoading && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '14px' }}>
               <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>No folders yet. Create one to keep related files together.</p>
               <button className="btn btn-secondary btn-sm" onClick={newFolder}><FolderPlus size={16} /> New folder</button>
@@ -245,7 +245,7 @@ const Dashboard = () => {
                 />
               ))}
             </div>
-          ) : !loading && (
+          ) : !filesLoading && (
             <EmptyState
               icon={Upload}
               title="Your vault is empty"

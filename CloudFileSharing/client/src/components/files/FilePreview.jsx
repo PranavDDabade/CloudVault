@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Download, Share2, Star, ExternalLink, ZoomIn, ZoomOut } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { formatBytes, formatDate } from '../../utils/formatters';
-import { getFileIcon } from '../../utils/fileIcons';
+import { getFileIcon, getIconComponent } from '../../utils/fileIcons';
 import { fileService } from '../../services/fileService';
 import toast from 'react-hot-toast';
 
@@ -46,7 +45,7 @@ const FilePreview = ({ file, isOpen, onClose, onToggleFavorite, onShare }) => {
   const isText = file.mimeType?.startsWith('text/');
 
   const fileIcon = getFileIcon(file);
-  const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')] || LucideIcons.File;
+  const LIcon = getIconComponent(fileIcon.icon);
 
   const handleDownload = async () => {
     try {

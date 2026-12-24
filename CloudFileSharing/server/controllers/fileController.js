@@ -120,13 +120,15 @@ exports.getFiles = async (req, res, next) => {
     }
 
     const { skip, limit: limitNum } = paginate(query, page, limit);
-    const total = await File.countDocuments(query);
-    const files = await File.find(query)
-      .populate('folder', 'name')
-      .sort(sort)
-      .skip(skip)
-      .limit(limitNum)
-      .lean();
+    const [total, files] = await Promise.all([
+      File.countDocuments(query),
+      File.find(query)
+        .populate('folder', 'name')
+        .sort(sort)
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+    ]);
 
     const filesWithUrls = await Promise.all(
       files.map(async (file) => {
