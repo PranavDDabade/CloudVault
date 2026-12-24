@@ -9,7 +9,6 @@ exports.register = async (req, res, next) => {
   try {
     let { name, email, password } = req.body;
 
-    console.log('[Register] Incoming Body:', req.body);
     console.log('[Register] Incoming email:', email);
 
     if (!name || !email || !password) {

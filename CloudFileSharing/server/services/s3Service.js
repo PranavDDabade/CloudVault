@@ -7,7 +7,7 @@ const {
   CopyObjectCommand,
 } = require('@aws-sdk/client-s3');
 const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
-const { s3Client, S3_BUCKET } = require('../config/aws');
+const { s3Client, S3_BUCKET, getObjectUrl } = require('../config/aws');
 
 /**
  * Upload a file buffer to S3
@@ -24,7 +24,7 @@ const uploadToS3 = async ({ buffer, key, mimetype, metadata = {} }) => {
 
   await s3Client.send(command);
 
-  const url = `https://${S3_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${key}`;
+  const url = getObjectUrl(key);
   return { url, key };
 };
 
@@ -66,7 +66,7 @@ const copyInS3 = async (sourceKey, destinationKey) => {
     ServerSideEncryption: 'AES256',
   });
   await s3Client.send(command);
-  const url = `https://${S3_BUCKET}.s3.${process.env.AWS_REGION}.amazonaws.com/${destinationKey}`;
+  const url = getObjectUrl(destinationKey);
   return { url, key: destinationKey };
 };
 
