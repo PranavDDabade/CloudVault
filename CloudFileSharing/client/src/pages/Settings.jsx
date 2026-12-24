@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Moon, Sun, Bell, Shield, Trash2, Eye, ShieldCheck, Key } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import PageHeader from '../components/ui/PageHeader';
 import Modal from '../components/ui/Modal';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -38,55 +39,26 @@ const Settings = () => {
   ];
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-      <div style={{ marginBottom: 'var(--gap-lg)' }}>
-        <h1 className="text-page-title" style={{ marginBottom: '8px' }}>Preferences</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Customize your cloud layout, notification webhooks, and storage settings.</p>
-      </div>
+    <div>
+      <PageHeader title="Settings" subtitle="Appearance, notifications and security" />
 
-      {/* Sidebar Layout for Settings pages */}
-      <div style={{ display: 'flex', gap: 'var(--gap-lg)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        
-        {/* Local sidebar navigation */}
-        <div style={{
-          width: '240px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          flexShrink: 0,
-        }}>
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setActiveTab(id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  border: 'none',
-                  background: isActive ? 'var(--surface)' : 'transparent',
-                  color: isActive ? (id === 'danger' ? 'var(--error)' : 'var(--primary)') : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                  textAlign: 'left',
-                  transition: 'var(--transition-fast)',
-                }}
-                className={isActive ? '' : 'hover-text-theme'}
-              >
-                <Icon size={16} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+      <div className="split">
+        <div className="card split-menu" role="group" aria-label="Settings sections">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`${activeTab === id ? 'active' : ''}${id === 'danger' ? ' danger' : ''}`}
+              aria-pressed={activeTab === id}
+              onClick={() => setActiveTab(id)}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Content Panel */}
-        <div style={{ flex: 1, minWidth: '320px' }}>
+        <div style={{ minWidth: 0 }}>
           <AnimatePresence mode="wait">
             
             {/* Appearance Tab */}
@@ -101,27 +73,31 @@ const Settings = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   {isDark ? <Moon size={20} style={{ color: 'var(--primary)' }} /> : <Sun size={20} style={{ color: 'var(--warning)' }} />}
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Appearance</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Appearance</h2>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 0' }}>
                   <div>
-                    <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>Dark Theme</p>
-                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Toggle between dark navy and light interface themes.</p>
+                    <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>Dark theme</p>
+                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Switch between the light and dark versions of CloudVault.</p>
                   </div>
                   
                   {/* Switch */}
                   <button
                     onClick={toggleTheme}
+                    role="switch"
+                    aria-checked={isDark}
+                    aria-label="Dark theme"
                     style={{
-                      width: '48px', height: '26px', borderRadius: '100px', border: 'none', cursor: 'pointer',
-                      background: isDark ? 'var(--primary)' : 'var(--border)', transition: 'background 0.3s', position: 'relative',
+                      width: '46px', height: '26px', borderRadius: '100px', border: 'none', cursor: 'pointer',
+                      flexShrink: 0,
+                      background: isDark ? 'var(--primary-solid)' : 'var(--switch-background)', transition: 'background 0.3s', position: 'relative',
                     }}
                   >
                     <div style={{
                       width: '20px', height: '20px', borderRadius: '50%', background: 'white',
                       position: 'absolute', top: '3px',
-                      left: isDark ? '25px' : '3px', transition: 'left 0.3s',
+                      left: isDark ? '23px' : '3px', transition: 'left 0.3s',
                       boxShadow: '0 2px 4px rgba(0,0,0,0.3)',
                     }} />
                   </button>
@@ -141,7 +117,7 @@ const Settings = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <Bell size={20} style={{ color: 'var(--primary)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Notification Alerts</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Notification Alerts</h2>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -149,12 +125,12 @@ const Settings = () => {
                     { id: 'notif-email', label: 'Email Notifications', desc: 'Receive email alerts for shared file downloads and activities.' },
                     { id: 'notif-upload', label: 'Upload Notifications', desc: 'Notify via system popup when background file uploads finish.' }
                   ].map(({ id, label, desc }) => (
-                    <div key={id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div key={id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
                       <div>
                         <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>{label}</p>
-                        <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{desc}</p>
+                        <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{desc}</p>
                       </div>
-                      <input type="checkbox" defaultChecked style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--primary)' }} />
+                      <input type="checkbox" defaultChecked style={{ width: '18px', height: '18px', cursor: 'pointer', accentColor: 'var(--primary-solid)' }} />
                     </div>
                   ))}
                 </div>
@@ -173,14 +149,14 @@ const Settings = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <Shield size={20} style={{ color: 'var(--primary)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Privacy & Security</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Privacy & Security</h2>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
                       <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>Two-Factor Authentication</p>
-                      <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Secure login using an authenticator app code.</p>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Secure login using an authenticator app code.</p>
                     </div>
                     <span className="badge badge-warning">Coming Soon</span>
                   </div>
@@ -188,9 +164,9 @@ const Settings = () => {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderTop: '1px solid var(--border)', paddingTop: '20px' }}>
                     <div>
                       <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>Active Login Sessions</p>
-                      <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Manage your browser sessions and signed-in devices.</p>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Manage your browser sessions and signed-in devices.</p>
                     </div>
-                    <button className="btn btn-secondary btn-sm" style={{ borderRadius: 'var(--radius-button)', height: '36px' }}>View sessions</button>
+                    <button className="btn btn-secondary btn-sm" style={{ height: '36px' }}>View sessions</button>
                   </div>
                 </div>
               </motion.div>
@@ -208,18 +184,18 @@ const Settings = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <Key size={20} style={{ color: 'var(--primary)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Developer API Keys</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Developer API Keys</h2>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', alignItems: 'center', padding: '24px 0', textAlign: 'center' }}>
-                  <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(124,92,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--primary)' }}>
+                  <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'var(--sky)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--on-sky)' }}>
                     <ShieldCheck size={24} />
                   </div>
                   <div>
                     <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '8px' }}>Integrate CloudVault SDK</p>
-                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: 1.6 }}>Generate private endpoints and API key tokens to interact with your secure cloud vaults programmatically.</p>
+                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '360px', lineHeight: 1.6 }}>Generate private endpoints and API key tokens to interact with your secure cloud vaults programmatically.</p>
                   </div>
-                  <button className="btn btn-primary btn-sm" style={{ borderRadius: 'var(--radius-button)', height: '38px', marginTop: '8px' }}>Generate API Key</button>
+                  <button className="btn btn-primary btn-sm" style={{ height: '38px', marginTop: '8px' }}>Generate API Key</button>
                 </div>
               </motion.div>
             )}
@@ -229,23 +205,23 @@ const Settings = () => {
               <motion.div
                 key="danger"
                 className="card"
-                style={{ border: '1px solid rgba(239,68,68,0.2)' }}
+                style={{ border: '1px solid color-mix(in srgb, var(--error) 35%, transparent)' }}
                 initial={{ opacity: 0, x: 10 }}
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 transition={{ duration: 0.2 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid rgba(239,68,68,0.15)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <Trash2 size={20} style={{ color: 'var(--error)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--error)' }}>Danger Zone</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--error)' }}>Danger Zone</h2>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                   <div>
                     <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', marginBottom: '4px' }}>Delete CloudVault Account</p>
-                    <p style={{ fontSize: '13px', color: 'var(--text-secondary)', maxWidth: '420px', lineHeight: 1.5 }}>Permanently deactivates your subscription, credentials, keys, and deletes all hosted files in your storage buckets.</p>
+                    <p style={{ fontSize: '14px', color: 'var(--text-secondary)', maxWidth: '420px', lineHeight: 1.5 }}>Permanently deactivates your subscription, credentials, keys, and deletes all hosted files in your storage buckets.</p>
                   </div>
-                  <button className="btn btn-danger btn-sm" onClick={() => setDeleteConfirm(true)} style={{ borderRadius: 'var(--radius-button)', height: '36px' }}>
+                  <button className="btn btn-danger btn-sm" onClick={() => setDeleteConfirm(true)} style={{ height: '36px' }}>
                     Deactivate
                   </button>
                 </div>
@@ -260,7 +236,7 @@ const Settings = () => {
       <Modal isOpen={deleteConfirm} onClose={() => setDeleteConfirm(false)} title="Deactivate Account?" size="sm">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.5 }}>
-            This will **permanently delete** your CloudVault account, storage profile, and all shared links. Enter password to confirm deactivation.
+            This will <strong>permanently delete</strong> your CloudVault account, storage profile, and all shared links. Enter password to confirm deactivation.
           </p>
           <input
             type="password"
@@ -271,7 +247,7 @@ const Settings = () => {
           />
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setDeleteConfirm(false)}>Cancel</button>
-            <button className="btn btn-danger" onClick={handleDeleteAccount} disabled={deleting || !deletePassword} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>
+            <button className="btn btn-danger" onClick={handleDeleteAccount} disabled={deleting || !deletePassword}>
               {deleting ? 'Deactivating...' : 'Confirm Deactivation'}
             </button>
           </div>

@@ -1,23 +1,21 @@
 import { useEffect, useState, useCallback, Suspense, lazy } from 'react';
 import { motion } from 'framer-motion';
 import {
-  Files, HardDrive, Share2, Clock, Upload, FolderPlus, Star, TrendingUp, Folder
+  Files, HardDrive, Share2, Upload, FolderPlus, FolderOpen, Trash2
 } from 'lucide-react';
-import * as LucideIcons from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useOutletContext, useNavigate } from 'react-router-dom';
 import { fileService } from '../services/fileService';
 import { folderService } from '../services/folderService';
 import api from '../services/api';
 import StatsCard from '../components/dashboard/StatsCard';
-import { StoragePieChart, UploadTrendChart } from '../components/dashboard/StorageChart';
-import { SkeletonCard } from '../components/ui/index.jsx';
+import { SkeletonCard, EmptyState } from '../components/ui/index.jsx';
 import FileCard from '../components/files/FileCard';
 import FolderCard from '../components/files/FolderCard';
 const FilePreview = lazy(() => import('../components/files/FilePreview'));
 const ShareModal = lazy(() => import('../components/sharing/ShareModal'));
 import Modal from '../components/ui/Modal';
-import { formatBytes, formatDate } from '../utils/formatters';
+import { formatBytes } from '../utils/formatters';
 import toast from 'react-hot-toast';
 
 const getGreeting = () => {
@@ -126,181 +124,137 @@ const Dashboard = () => {
     setNewName(f.name);
   }, []);
 
+  const types = [...(storageStats?.fileTypeStats || [])]
+    .sort((a, b) => b.totalSize - a.totalSize)
+    .slice(0, 5);
+
   const STAT_CARDS = [
-    {
-      title: 'Total Files',
-      value: stats?.totalFiles ?? '–',
-      subtitle: 'Active files',
-      icon: Files,
-      gradient: 'linear-gradient(135deg, #7C3AED, #6366F1)',
-    },
-    {
-      title: 'Total Folders',
-      value: stats?.totalFolders ?? '–',
-      subtitle: 'Active folders',
-      icon: Folder,
-      gradient: 'linear-gradient(135deg, #EC4899, #8B5CF6)',
-    },
-    {
-      title: 'Storage Used',
-      value: formatBytes(stats?.storageUsed || 0),
-      subtitle: `${storagePercent}% of ${formatBytes(stats?.storageLimit || 0)}`,
-      icon: HardDrive,
-      gradient: 'linear-gradient(135deg, #06B6D4, #2DD4BF)',
-    },
-    {
-      title: 'In Trash',
-      value: (stats?.trashFiles ?? 0) + (stats?.trashFolders ?? 0),
-      subtitle: 'Files and folders',
-      icon: Clock,
-      gradient: 'linear-gradient(135deg, #EF4444, #F59E0B)',
-    },
+    { title: 'Total files', value: stats?.totalFiles ?? '–', icon: Files, tone: 'lilac' },
+    { title: 'Folders', value: stats?.totalFolders ?? '–', icon: FolderOpen, tone: 'mint' },
+    { title: 'Space used', value: formatBytes(stats?.storageUsed || 0), icon: HardDrive, tone: 'butter' },
+    { title: 'In trash', value: (stats?.trashFiles ?? 0) + (stats?.trashFolders ?? 0), icon: Trash2 },
   ];
+
+  const newFolder = () => navigate('/dashboard/files', { state: { openNewFolder: true } });
 
   return (
     <div>
-      {/* Page header */}
-      <div style={{ marginBottom: 'var(--gap-lg)' }}>
-        <h1 className="text-page-title" style={{ marginBottom: '8px' }}>
-          {getGreeting()}, {user?.name?.split(' ')[0]} 👋
-        </h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-          Here's what's happening with your cloud storage environment.
-        </p>
-      </div>
+      <div className="bento">
+        {/* Greeting */}
+        <section className="card s-5" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '32px', minHeight: '232px' }}>
+          <div>
+            <h1 className="text-page-title">{getGreeting()}, {user?.name?.split(' ')[0]}!</h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '15px', marginTop: '4px' }}>
+              Everything in your vault, at a glance.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            <button className="btn btn-primary only-mobile" onClick={openUpload}><Upload size={17} /> Upload files</button>
+            <button className="btn btn-ink" onClick={newFolder}><FolderPlus size={17} /> New folder</button>
+            <button className="btn btn-secondary" onClick={() => navigate('/dashboard/shared')}><Share2 size={17} /> Shared files</button>
+          </div>
+        </section>
 
-      {/* Stats grid */}
-      <div style={{
-        display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-        gap: 'var(--gap-grid)', marginBottom: 'var(--gap-lg)'
-      }}>
-        {loading
-          ? [1,2,3,4].map(i => <SkeletonCard key={i} />)
-          : STAT_CARDS.map((card, i) => <StatsCard key={card.title} {...card} index={i} />)
-        }
-      </div>
-
-      {/* Charts + Quick Actions */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 'var(--gap-grid)', marginBottom: 'var(--gap-lg)' }}>
-        {/* Storage breakdown */}
-        <motion.div
-          className="card"
-          initial={{ opacity: 0, x: -24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          <h2 style={{
-            fontSize: '16px', fontWeight: 600, color: 'var(--text)', marginBottom: '24px',
-          }}>
-            Storage Breakdown
-          </h2>
-          <StoragePieChart data={storageStats?.fileTypeStats || []} />
-        </motion.div>
-
-        {/* Quick Actions */}
-        <motion.div
-          className="card"
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3, duration: 0.5 }}
-        >
-          <h2 style={{
-            fontSize: '16px', fontWeight: 600, color: 'var(--text)', marginBottom: '24px',
-          }}>
-            Quick Actions
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[
-              { label: 'Upload Files', icon: Upload, gradient: 'linear-gradient(135deg, #7C5CFF, #8B5CF6)', action: openUpload },
-              { label: 'New Folder', icon: FolderPlus, gradient: 'linear-gradient(135deg, #34D399, #10B981)', action: () => navigate('/dashboard/files', { state: { openNewFolder: true } }) },
-              { label: 'View Favorites', icon: Star, gradient: 'linear-gradient(135deg, #F59E0B, #EF4444)', action: () => navigate('/dashboard/favorites') },
-              { label: 'Shared with Me', icon: Share2, gradient: 'linear-gradient(135deg, #06B6D4, #2DD4BF)', action: () => navigate('/dashboard/shared') },
-            ].map(({ label, icon: Icon, gradient, action }) => (
-              <motion.button
-                key={label}
-                onClick={action}
-                className="btn btn-secondary"
-                style={{ justifyContent: 'flex-start', gap: '16px', padding: '0 20px', borderRadius: 'var(--radius-button)', height: '48px' }}
-                whileHover={{ x: 6, borderColor: 'rgba(124, 92, 255, 0.2)' }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <div style={{
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '8px',
-                  background: gradient,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
-                  flexShrink: 0,
-                }}>
-                  <Icon size={16} color="white" />
+        {/* Storage overview */}
+        <section className="card tone tone-sky s-7" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '24px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+            <div>
+              <h2 style={{ fontSize: '20px' }}>Storage overview</h2>
+              <p style={{ fontSize: '14px' }}>
+                {formatBytes(user?.storageUsed || 0)} used of {formatBytes(user?.storageLimit || 0)}
+              </p>
+            </div>
+            <p style={{ fontFamily: 'var(--font-head)', fontSize: '34px', fontWeight: 600, lineHeight: 1 }}>{storagePercent}%</p>
+          </div>
+          <div className="storage-bar" style={{ height: '14px' }} role="img" aria-label={`${storagePercent}% of storage used`}>
+            <motion.div
+              className={`storage-bar-fill ${storagePercent >= 80 ? 'warning' : ''}`}
+              initial={{ width: 0 }}
+              animate={{ width: `${Math.min(storagePercent, 100)}%` }}
+              transition={{ duration: 0.8, ease: 'easeOut' }}
+            />
+          </div>
+          {types.length > 0 ? (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(104px, 1fr))', gap: '10px' }}>
+              {types.map((t) => (
+                <div key={t._id || 'other'} style={{ background: 'var(--tile-inset)', borderRadius: '12px', padding: '10px 12px' }}>
+                  <p style={{ fontSize: '13px', textTransform: 'capitalize', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t._id || 'Other'}</p>
+                  <p className="mono" style={{ fontSize: '14px', fontWeight: 500, whiteSpace: 'nowrap' }}>{formatBytes(t.totalSize, 0)}</p>
                 </div>
-                <span style={{ fontSize: '15px', fontWeight: 500, color: 'var(--text)' }}>{label}</span>
-              </motion.button>
-            ))}
+              ))}
+            </div>
+          ) : (
+            <p style={{ fontSize: '14px' }}>Upload a file to see your storage split by type.</p>
+          )}
+        </section>
+
+        {/* Stats */}
+        <section className="s-6 stat-grid" aria-label="Vault statistics">
+          {loading
+            ? [1, 2, 3, 4].map(i => <SkeletonCard key={i} />)
+            : STAT_CARDS.map((card, i) => <StatsCard key={card.title} {...card} index={i} />)
+          }
+        </section>
+
+        {/* Recent folders */}
+        <section className="card s-6">
+          <div className="tile-head">
+            <h2>Recent folders</h2>
+            <button className="link-btn" onClick={() => navigate('/dashboard/files')}>View all</button>
           </div>
-        </motion.div>
+          {recentFolders.length > 0 ? (
+            <div className="folder-grid">
+              {recentFolders.map((folder) => (
+                <FolderCard
+                  key={folder._id}
+                  folder={folder}
+                  onTile
+                  onOpen={handleOpenFolder}
+                  onDelete={handleDeleteFolder}
+                  onRename={handleRenameFolder}
+                  onToggleFavorite={handleToggleFavFolder}
+                />
+              ))}
+            </div>
+          ) : !loading && (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '14px' }}>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>No folders yet. Create one to keep related files together.</p>
+              <button className="btn btn-secondary btn-sm" onClick={newFolder}><FolderPlus size={16} /> New folder</button>
+            </div>
+          )}
+        </section>
+
+        {/* Recent files */}
+        <section className="card">
+          <div className="tile-head">
+            <h2>Recent files</h2>
+            <button className="link-btn" onClick={() => navigate('/dashboard/files')}>Open My Files</button>
+          </div>
+          {recentFiles.length > 0 ? (
+            <div className="item-rows">
+              {recentFiles.slice(0, 6).map((file) => (
+                <FileCard
+                  key={file._id}
+                  file={file}
+                  compact
+                  onPreview={setPreviewFile}
+                  onShare={setShareFile}
+                  onToggleFavorite={handleToggleFavFile}
+                  onDelete={handleDeleteFile}
+                  onRename={handleRenameFile}
+                />
+              ))}
+            </div>
+          ) : !loading && (
+            <EmptyState
+              icon={Upload}
+              title="Your vault is empty"
+              description="Upload your first file and it will show up here."
+              action={<button className="btn btn-primary" onClick={openUpload}><Upload size={17} /> Upload files</button>}
+            />
+          )}
+        </section>
       </div>
-
-      {/* Recent Folders */}
-      {recentFolders.length > 0 && (
-        <motion.div
-          className="card"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35, duration: 0.5 }}
-          style={{ marginBottom: 'var(--gap-lg)' }}
-        >
-          <h2 style={{
-            fontSize: '16px', fontWeight: 600, color: 'var(--text)', marginBottom: '24px',
-          }}>
-            Recent Folders
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
-            {recentFolders.map((folder) => (
-              <FolderCard
-                key={folder._id}
-                folder={folder}
-                onOpen={handleOpenFolder}
-                onDelete={handleDeleteFolder}
-                onRename={handleRenameFolder}
-                onToggleFavorite={handleToggleFavFolder}
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
-
-      {/* Recent Files */}
-      {recentFiles.length > 0 && (
-        <motion.div
-          className="card"
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-        >
-          <h2 style={{
-            fontSize: '16px', fontWeight: 600, color: 'var(--text)', marginBottom: '24px',
-          }}>
-            Recent Files
-          </h2>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
-            {recentFiles.slice(0, 6).map((file) => (
-              <FileCard
-                key={file._id}
-                file={file}
-                onPreview={setPreviewFile}
-                onShare={setShareFile}
-                onToggleFavorite={handleToggleFavFile}
-                onDelete={handleDeleteFile}
-                onRename={handleRenameFile}
-              />
-            ))}
-          </div>
-        </motion.div>
-      )}
 
       {/* Rename Modal */}
       <Modal isOpen={!!renameItem} onClose={() => setRenameItem(null)} title={renameItem?.isFolder ? "Rename Folder" : "Rename File"} size="sm">
@@ -315,7 +269,7 @@ const Dashboard = () => {
           />
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setRenameItem(null)}>Cancel</button>
-            <button className="btn btn-primary" onClick={handleRenameSubmit} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>Rename</button>
+            <button className="btn btn-primary" onClick={handleRenameSubmit}>Rename</button>
           </div>
         </div>
       </Modal>

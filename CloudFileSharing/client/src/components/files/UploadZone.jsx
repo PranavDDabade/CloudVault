@@ -22,10 +22,9 @@ const UploadZone = ({ onFiles, disabled, compact = false }) => {
       {...getRootProps()}
       className={`upload-zone ${isDragActive ? 'active' : ''}`}
       style={{
-        ...(isDragReject ? { borderColor: '#EF4444', background: 'rgba(239,68,68,0.05)' } : {}),
+        ...(isDragReject ? { borderColor: 'var(--error)' } : {}),
         ...(disabled ? { opacity: 0.6, cursor: 'not-allowed' } : {}),
         ...(compact ? { padding: '24px', borderRadius: '16px' } : {}),
-        background: isDragActive ? 'rgba(124,58,237,0.08)' : 'rgba(124,58,237,0.02)',
       }}
     >
       <input {...getInputProps()} />
@@ -42,32 +41,26 @@ const UploadZone = ({ onFiles, disabled, compact = false }) => {
             width: compact ? '64px' : '90px',
             height: compact ? '64px' : '90px',
             borderRadius: '24px',
-            background: isDragActive
-              ? 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(45,212,191,0.15))'
-              : 'rgba(124,58,237,0.1)',
+            background: 'var(--sky)', color: 'var(--on-sky)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            border: '2px solid',
-            borderColor: isDragActive ? 'var(--primary)' : 'rgba(124,58,237,0.25)',
-            transition: 'all 0.3s',
-            boxShadow: isDragActive ? '0 8px 32px rgba(124,58,237,0.2)' : 'none',
           }}
         >
           {isDragActive ? (
-            <FolderOpen size={compact ? 32 : 44} style={{ color: 'var(--primary)' }} />
+            <FolderOpen size={compact ? 32 : 44} strokeWidth={1.6} />
           ) : (
-            <Cloud size={compact ? 32 : 44} style={{ color: 'var(--primary)' }} />
+            <Cloud size={compact ? 32 : 44} strokeWidth={1.6} />
           )}
         </motion.div>
 
         <div>
           <p style={{
-            fontFamily: "'Space Grotesk', sans-serif",
+            fontFamily: 'var(--font-head)',
             fontSize: compact ? '16px' : '20px', fontWeight: 600, color: 'var(--text)',
             marginBottom: '6px', letterSpacing: '-0.5px',
           }}>
             {isDragActive
-              ? isDragReject ? '❌ File type not supported' : '📂 Drop files to upload'
-              : 'Drag & drop files here'
+              ? isDragReject ? 'This file type is not supported' : 'Drop files to upload'
+              : 'Drag and drop files here'
             }
           </p>
           {!isDragActive && (
@@ -75,24 +68,10 @@ const UploadZone = ({ onFiles, disabled, compact = false }) => {
               <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '20px' }}>
                 or click to browse your computer
               </p>
-              <motion.div
-                whileHover={{ scale: 1.05, boxShadow: '0 6px 20px rgba(124,58,237,0.3)' }}
-                whileTap={{ scale: 0.95 }}
-                style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '8px',
-                  background: 'linear-gradient(135deg, #7C3AED, #2DD4BF)',
-                  backgroundSize: '200% 200%',
-                  animation: 'gradientShift 4s ease infinite',
-                  color: 'white', padding: '12px 28px', borderRadius: '12px',
-                  fontSize: '14px', fontWeight: 600, cursor: 'pointer',
-                }}
-              >
-                <Upload size={16} />
-                Choose Files
-              </motion.div>
+              <span className="btn btn-primary"><Upload size={16} /> Choose files</span>
               {!compact && (
-                <p style={{ marginTop: '20px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                  Supports images, videos, documents, archives and more · Max 100MB per file · Up to 10 files
+                <p style={{ marginTop: '20px', fontSize: '14px', color: 'var(--text-muted)' }}>
+                  Images, video, documents, archives and more. Up to 10 files, 100 MB each.
                 </p>
               )}
             </>

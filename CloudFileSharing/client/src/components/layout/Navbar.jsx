@@ -74,13 +74,13 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
   return (
     <header style={{
       height: '68px', display: 'flex', alignItems: 'center',
-      padding: '0 32px', gap: '16px',
+      padding: '0 clamp(12px, 2vw, 24px)', gap: '16px',
       background: 'var(--navbar-bg)',
-      backdropFilter: 'blur(24px)',
+      backdropFilter: 'blur(12px)',
       borderBottom: '1px solid var(--border)',
       position: 'sticky', top: 0, zIndex: 20,
     }}>
-      <button className="btn btn-ghost btn-sm md:hidden" onClick={onMenuToggle} style={{ padding: '8px' }}>
+      <button className="icon-btn md:hidden" onClick={onMenuToggle} aria-label="Open menu">
         <Menu size={20} />
       </button>
 
@@ -90,7 +90,7 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
           style={{ color: 'var(--text-muted)' }} />
         <input
           type="text"
-          placeholder="Search files, folders..."
+          placeholder="Search files and folders..."
           value={searchQuery || ''}
           onFocus={() => setShowSuggestions(true)}
           onChange={(e) => {
@@ -100,7 +100,7 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
           className="input search-pill"
           style={{
             paddingLeft: '44px', paddingRight: '40px', height: '44px',
-            fontSize: '14px', background: 'var(--surface)'
+            fontSize: '14px'
           }}
         />
         {searchQuery && (
@@ -138,7 +138,7 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
                       className="p-3 cursor-pointer flex items-center gap-3 hover-bg-surface-hover transition-colors"
                       style={{ borderBottom: '1px solid var(--border)' }}
                     >
-                      <div className="flex items-center justify-center w-8 h-8 rounded-lg" style={{ background: 'rgba(124, 92, 255, 0.1)', color: 'var(--primary)' }}>
+                      <div className="flex items-center justify-center w-8 h-8 rounded-lg" style={{ background: 'rgba(var(--primary-rgb), 0.1)', color: 'var(--primary)' }}>
                         <FileIcon size={16} />
                       </div>
                       <div className="flex-1 min-w-0">
@@ -154,19 +154,20 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
         </AnimatePresence>
       </div>
 
-      <div className="flex items-center gap-3 ml-auto">
+      <div className="flex items-center gap-2 ml-auto">
         <button
           className="btn btn-primary hidden md:flex"
           onClick={onUploadClick}
-          style={{ borderRadius: 'var(--radius-button)', fontWeight: 600, height: '40px', padding: '0 20px' }}
+          style={{ height: '42px' }}
         >
           <Upload size={16} /> Upload
         </button>
 
         <button
-          className="btn btn-ghost"
-          style={{ padding: '8px', borderRadius: '50%' }}
+          className="icon-btn"
+          style={{ width: '40px', height: '40px', background: 'var(--surface-2)' }}
           onClick={toggleTheme}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
           title={isDark ? 'Light Mode' : 'Dark Mode'}
         >
           {isDark ? <Sun size={18} /> : <Moon size={18} />}
@@ -174,8 +175,9 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
 
         <div className="relative" ref={notifRef}>
           <button
-            className="btn btn-ghost"
-            style={{ padding: '8px', borderRadius: '50%', position: 'relative' }}
+            className="icon-btn"
+            style={{ width: '40px', height: '40px', background: 'var(--surface-2)', position: 'relative' }}
+            aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
             onClick={() => { setShowNotif(!showNotif); setShowProfile(false); }}
           >
             <Bell size={18} />
@@ -184,9 +186,9 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
                 style={{
                   position: 'absolute', top: '6px', right: '6px',
                   width: '8px', height: '8px',
-                  background: 'var(--primary)',
+                  background: 'var(--primary-solid)',
                   borderRadius: '50%',
-                  border: '2px solid var(--bg)'
+                  boxShadow: '0 0 0 2px var(--surface-2)'
                 }}
               />
             )}
@@ -197,7 +199,7 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
               <motion.div
                 initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }}
                 style={{
-                  position: 'absolute', top: '56px', right: 0, width: '340px',
+                  position: 'absolute', top: '56px', right: 0, width: 'min(340px, calc(100vw - 32px))',
                   background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '16px',
                   boxShadow: 'var(--shadow-lg)', overflow: 'hidden', zIndex: 50,
                 }}
@@ -206,19 +208,19 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
                   <span className="font-semibold text-sm">Notifications</span>
                   <div className="flex gap-2">
                     <button onClick={markAllAsRead} className="btn btn-ghost btn-sm px-2"><CheckCheck size={14} /></button>
-                    <button onClick={clearAll} className="btn btn-ghost btn-sm px-2 text-red-500"><Trash2 size={14} /></button>
+                    <button onClick={clearAll} className="btn btn-ghost btn-sm px-2" style={{ color: 'var(--error)' }}><Trash2 size={14} /></button>
                   </div>
                 </div>
                 <div style={{ maxHeight: '300px', overflowY: 'auto' }}>
                   {notifications.length === 0 ? (
-                    <div className="p-8 text-center text-sm text-zinc-500">No notifications</div>
+                    <div className="p-8 text-center text-sm " style={{ color: 'var(--text-muted)' }}>No notifications</div>
                   ) : (
                     notifications.map((notif) => (
                       <div key={notif._id} onClick={() => markAsRead(notif._id)}
                         className="p-4 cursor-pointer flex gap-3"
                         style={{
                           borderBottom: '1px solid var(--border)',
-                          background: notif.isRead ? 'transparent' : 'rgba(124, 92, 255, 0.08)'
+                          background: notif.isRead ? 'transparent' : 'rgba(var(--primary-rgb), 0.08)'
                         }}>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium mb-1" style={{ color: 'var(--text-primary)' }}>{notif.title}</p>
@@ -237,7 +239,8 @@ const Navbar = ({ onMenuToggle, onUploadClick, searchQuery, onSearchChange }) =>
         <div className="relative" ref={profileRef}>
           <button
             onClick={() => { setShowProfile(!showProfile); setShowNotif(false); }}
-            style={{ border: 'none', background: 'none', cursor: 'pointer', padding: '2px' }}
+            style={{ border: 'none', background: 'none', cursor: 'pointer', padding: 0, borderRadius: '50%' }}
+            aria-label="Account menu"
           >
             <Avatar src={user?.avatar} name={user?.name} size={36} />
           </button>

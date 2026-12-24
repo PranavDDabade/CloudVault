@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { Mail, Cloud, ArrowLeft, Send } from 'lucide-react';
+import { Mail, ArrowLeft, Send } from 'lucide-react';
 import { authService } from '../services/authService';
 import toast from 'react-hot-toast';
+import AuthLayout from '../components/layout/AuthLayout';
 
 const ForgotPassword = () => {
   const [loading, setLoading] = useState(false);
@@ -25,35 +25,13 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', background: 'var(--bg)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px',
-    }}>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        style={{ width: '100%', maxWidth: '400px', position: 'relative', zIndex: 1 }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '10px',
-            background: 'var(--primary)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            margin: '0 auto 20px',
-          }}>
-            <Cloud size={20} color="white" />
-          </div>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px' }}>
-            {sent ? 'Check Email' : 'Forgot Password?'}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-            {sent ? "Check your email for the reset instructions" : "We'll send you a password reset link"}
-          </p>
-        </div>
-
-        <div className="card" style={{ padding: '32px' }}>
-          {!sent ? (
+    <AuthLayout
+      headline="Locked out? It happens."
+      title={sent ? 'Check your email' : 'Forgot password?'}
+      subtitle={sent ? 'We sent instructions for setting a new password.' : "Enter your email and we'll send you a reset link."}
+      footer={<Link to="/login" className="land-signin" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}><ArrowLeft size={16} /> Back to sign in</Link>}
+    >
+      {!sent ? (
             <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-secondary)' }}>Email Address</label>
@@ -68,13 +46,13 @@ const ForgotPassword = () => {
                     autoFocus
                   />
                 </div>
-                {errors.email && <p style={{ color: 'var(--error)', fontSize: '12px' }}>{errors.email.message}</p>}
+                {errors.email && <p style={{ color: 'var(--error)', fontSize: '13px' }}>{errors.email.message}</p>}
               </div>
 
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: '100%', borderRadius: 'var(--radius-button)', marginTop: '8px' }}
+                style={{ width: '100%', marginTop: '8px' }}
                 disabled={loading}
               >
                 {loading ? (
@@ -84,29 +62,13 @@ const ForgotPassword = () => {
                 )}
               </button>
             </form>
-          ) : (
-            <div style={{ textAlign: 'center', padding: '16px 0' }}>
-              <div style={{ fontSize: '48px', marginBottom: '16px' }}>✉️</div>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '24px' }}>
-                Didn't receive the email? Check spam or{' '}
-                <button
-                  onClick={() => setSent(false)}
-                  style={{ color: 'var(--primary)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 600 }}
-                >
-                  try again
-                </button>
-              </p>
-            </div>
-          )}
-        </div>
-
-        <div style={{ textAlign: 'center', marginTop: '32px' }}>
-          <Link to="/login" style={{ color: 'var(--text-secondary)', fontSize: '14px', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }} className="hover-text-theme">
-            <ArrowLeft size={14} /> Back to Sign In
-          </Link>
-        </div>
-      </motion.div>
-    </div>
+      ) : (
+        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
+          No email yet? Check your spam folder, or{' '}
+          <button type="button" className="link-btn" onClick={() => setSent(false)}>try again</button>.
+        </p>
+      )}
+    </AuthLayout>
   );
 };
 

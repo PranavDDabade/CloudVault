@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Cloud, Lock, Download, AlertTriangle, ZoomIn, ZoomOut } from 'lucide-react';
+import { Lock, Download, AlertTriangle, ZoomIn, ZoomOut } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { shareService } from '../services/shareService';
 import { formatBytes } from '../utils/formatters';
 import { getFileIcon } from '../utils/fileIcons';
 import toast from 'react-hot-toast';
+import Logo from '../components/ui/Logo';
 
 function PublicShare() {
   const { token } = useParams();
@@ -110,7 +111,7 @@ function PublicShare() {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column' }}>
         <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1, ease: 'linear' }}
-          style={{ width: '40px', height: '40px', border: '3px solid rgba(255,255,255,0.1)', borderTopColor: 'var(--primary)', borderRadius: '50%' }} />
+          style={{ width: '40px', height: '40px', border: '3px solid var(--surface-3)', borderTopColor: 'var(--primary)', borderRadius: '50%' }} />
         <p style={{ color: 'var(--text-secondary)', marginTop: '16px', fontSize: '15px' }}>Loading secure share link...</p>
       </div>
     );
@@ -119,11 +120,10 @@ function PublicShare() {
   if (error) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflow: 'hidden' }}>
-        <div className="animated-bg"><div className="blob blob-1" /><div className="blob blob-2" /></div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
           style={{ background: 'var(--surface)', padding: '40px', borderRadius: 'var(--radius-card)', border: '1px solid var(--border)', maxWidth: '440px', textAlign: 'center', zIndex: 1, boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '18px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <AlertTriangle size={32} color="#EF4444" />
+          <div style={{ width: '64px', height: '64px', borderRadius: '18px', background: 'var(--rose)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+            <AlertTriangle size={32} style={{ color: 'var(--on-rose)' }} />
           </div>
           <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text)', marginBottom: '12px' }}>Access Denied</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6, marginBottom: '32px' }}>{error}</p>
@@ -138,11 +138,10 @@ function PublicShare() {
   if (requiresPassword) {
     return (
       <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '24px', position: 'relative', overflow: 'hidden' }}>
-        <div className="animated-bg"><div className="blob blob-1" /><div className="blob blob-2" /></div>
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
           style={{ background: 'var(--surface)', padding: '40px', borderRadius: 'var(--radius-card)', border: '1px solid var(--border)', maxWidth: '400px', width: '100%', zIndex: 1, boxShadow: 'var(--shadow-lg)' }}>
-          <div style={{ width: '64px', height: '64px', borderRadius: '18px', background: 'rgba(124,92,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
-            <Lock size={30} style={{ color: 'var(--primary)' }} />
+          <div style={{ width: '64px', height: '64px', borderRadius: '18px', background: 'var(--sky)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
+            <Lock size={30} style={{ color: 'var(--on-sky)' }} />
           </div>
           <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px', textAlign: 'center' }}>Password Protected</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '13px', textAlign: 'center', marginBottom: '24px' }}>
@@ -176,12 +175,9 @@ function PublicShare() {
     <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
       {/* Header Bar */}
       <header className="share-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Cloud size={24} style={{ color: 'var(--primary)' }} />
-          <span style={{ fontSize: '18px', fontWeight: 800, background: 'linear-gradient(135deg, #7C5CFF, #5EEAD4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>CloudVault</span>
-        </div>
+        <Link to="/" style={{ textDecoration: 'none' }}><Logo size={36} /></Link>
         <button onClick={handleDownload} disabled={isDownloading} className="btn btn-primary btn-sm">
-          <Download size={14} style={{ marginRight: '6px' }} /> {isDownloading ? 'Starting...' : 'Download File'}
+          <Download size={14} /> {isDownloading ? 'Starting...' : 'Download File'}
         </button>
       </header>
 
@@ -223,18 +219,29 @@ function PublicShare() {
               )}
             </div>
           ) : (
-            <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#000814', padding: '40px 24px' }}>
-              <div style={{ textAlign: 'center', maxWidth: '480px' }}>
-                <div style={{ width: '96px', height: '96px', borderRadius: '24px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px', boxShadow: 'var(--shadow-glow)' }}>
-                  <LIcon size={44} style={{ color: fileIcon.color }} />
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 'clamp(16px, 3vw, 32px)' }}>
+              <div className="bento" style={{ width: '100%', maxWidth: '960px' }}>
+                <div className="card tone tone-sky s-5" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '300px' }}>
+                  <span style={{ width: '120px', height: '120px', borderRadius: '28px', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <LIcon size={56} strokeWidth={1.5} style={{ color: fileIcon.color }} />
+                  </span>
                 </div>
-                <h2 style={{ fontSize: '24px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px' }}>{file.name}</h2>
-                <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '32px' }}>
-                  {formatBytes(file.size)} · Preview not available for this file type
-                </p>
-                <button className="btn btn-primary" onClick={handleDownload} disabled={isDownloading} style={{ padding: '14px 32px', fontSize: '15px' }}>
-                  <Download size={16} style={{ marginRight: '8px' }} /> {isDownloading ? 'Starting...' : 'Download File'}
-                </button>
+                <div className="card s-7" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '32px' }}>
+                  <div>
+                    <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>{share.sharedBy?.name || 'Someone'} shared a file with you</p>
+                    <h1 style={{ fontSize: 'clamp(24px, 3vw, 34px)', lineHeight: 1.2, marginTop: '6px', overflowWrap: 'anywhere' }}>{file.name}</h1>
+                  </div>
+                  <div>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
+                      <span className="badge badge-primary">{formatBytes(file.size)}</span>
+                      {share.expiresAt && <span className="badge badge-warning">Available until {new Date(share.expiresAt).toLocaleDateString()}</span>}
+                    </div>
+                    <button className="btn btn-primary" onClick={handleDownload} disabled={isDownloading}>
+                      <Download size={17} /> {isDownloading ? 'Starting...' : 'Download file'}
+                    </button>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '14px', marginTop: '14px' }}>This type of file can't be previewed in the browser.</p>
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -244,14 +251,14 @@ function PublicShare() {
             <div className="share-details">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                 <div>
-                  <h4 style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '16px' }}>Shared File</h4>
+                  <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '16px' }}>Shared File</h4>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                       <LIcon size={24} style={{ color: fileIcon.color }} />
                     </div>
                     <div style={{ minWidth: 0 }}>
                       <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name}</p>
-                      <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{formatBytes(file.size)}</p>
+                      <p style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{formatBytes(file.size)}</p>
                     </div>
                   </div>
                 </div>
@@ -259,8 +266,8 @@ function PublicShare() {
                 <hr style={{ border: 'none', borderTop: '1px solid var(--border)' }} />
 
                 <div>
-                  <h4 style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '12px' }}>Details</h4>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                  <h4 style={{ fontSize: '16px', fontWeight: 600, marginBottom: '12px' }}>Details</h4>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '14px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>Shared By</span>
                       <span style={{ fontWeight: 500, color: 'var(--text)' }}>{share.sharedBy?.name || 'Unknown'}</span>
@@ -272,7 +279,7 @@ function PublicShare() {
                     {share.expiresAt && (
                       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
                         <span style={{ color: 'var(--text-secondary)' }}>Expires On</span>
-                        <span style={{ fontWeight: 500, color: '#FF8A65' }}>{new Date(share.expiresAt).toLocaleDateString()}</span>
+                        <span style={{ fontWeight: 500, color: 'var(--warning)' }}>{new Date(share.expiresAt).toLocaleDateString()}</span>
                       </div>
                     )}
                   </div>
@@ -281,7 +288,7 @@ function PublicShare() {
 
               <div style={{ marginTop: '32px' }}>
                 <button className="btn btn-secondary" onClick={handleDownload} disabled={isDownloading} style={{ width: '100%', justifyContent: 'center', height: '44px' }}>
-                  <Download size={15} style={{ marginRight: '6px' }} /> {isDownloading ? 'Starting...' : 'Download File'}
+                  <Download size={15} /> {isDownloading ? 'Starting...' : 'Download File'}
                 </button>
               </div>
             </div>

@@ -11,6 +11,8 @@ const FilePreview = lazy(() => import('../components/files/FilePreview'));
 const MoveModal = lazy(() => import('../components/files/MoveModal'));
 const ShareModal = lazy(() => import('../components/sharing/ShareModal'));
 import Modal from '../components/ui/Modal';
+import PageHeader from '../components/ui/PageHeader';
+import Segmented from '../components/ui/Segmented';
 import { EmptyState, SkeletonCard } from '../components/ui/index.jsx';
 const SharedWithMeTab = lazy(() => import('../components/files/SharedWithMeTab'));
 import { fileService } from '../services/fileService';
@@ -225,46 +227,22 @@ const MyFiles = () => {
 
   return (
     <div>
-      {/* Header */}
-      <div
-        style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--gap-lg)', flexWrap: 'wrap', gap: '16px' }}
-      >
-        <div>
-          <h1 className="text-page-title" style={{ marginBottom: '4px' }}>My Files</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-            {totalItemsCount} item{totalItemsCount !== 1 ? 's' : ''} stored safely
-          </p>
-        </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="btn btn-secondary btn-sm"
-            onClick={() => setShowNewFolder(true)}
-            style={{ borderRadius: 'var(--radius-button)', height: '40px', padding: '0 16px' }}
-          >
-            <FolderPlus size={16} /> New Folder
-          </motion.button>
-          <motion.button
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className="btn btn-primary btn-sm"
-            onClick={openUpload}
-            style={{ borderRadius: 'var(--radius-button)', height: '40px', padding: '0 16px' }}
-          >
-            <Upload size={16} /> Upload
-          </motion.button>
-        </div>
-      </div>
+      <PageHeader title="My Files" subtitle={`${totalItemsCount} item${totalItemsCount !== 1 ? 's' : ''} stored safely`}>
+        <button className="btn btn-primary only-mobile" onClick={openUpload}><Upload size={16} /> Upload</button>
+        <button className="btn btn-ink" onClick={() => setShowNewFolder(true)}><FolderPlus size={16} /> New folder</button>
+      </PageHeader>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', background: 'var(--bg-elevated)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: 'var(--gap-lg)', width: 'fit-content' }}>
-        <button onClick={() => setActiveTab('my-files')} style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', border: 'none', background: activeTab === 'my-files' ? 'var(--surface)' : 'transparent', color: activeTab === 'my-files' ? 'var(--text-primary)' : 'var(--text-secondary)' }}>My Files</button>
-        <button onClick={() => setActiveTab('shared-with-me')} style={{ padding: '8px 16px', borderRadius: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer', border: 'none', background: activeTab === 'shared-with-me' ? 'var(--surface)' : 'transparent', color: activeTab === 'shared-with-me' ? 'var(--text-primary)' : 'var(--text-secondary)' }}>Shared with me</button>
+      <div style={{ marginBottom: 'var(--gap-lg)' }}>
+        <Segmented
+          label="Which files to show"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[{ id: 'my-files', label: 'My files' }, { id: 'shared-with-me', label: 'Shared with me' }]}
+        />
       </div>
 
       {activeTab === 'shared-with-me' ? (
-        <Suspense fallback={<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>{[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}</div>}>
+        <Suspense fallback={<div className="file-grid">{[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}</div>}>
           <SharedWithMeTab />
         </Suspense>
       ) : (
@@ -320,14 +298,15 @@ const MyFiles = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1, duration: 0.4 }}
-        style={{ display: 'flex', gap: '16px', alignItems: 'center', marginBottom: 'var(--gap-lg)', flexWrap: 'wrap' }}
+        style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: 'var(--gap-lg)', flexWrap: 'wrap' }}
       >
         {/* File type filter */}
         <select
           value={filterType}
           onChange={(e) => startTransition(() => setFilterType(e.target.value))}
           className="input"
-          style={{ width: 'auto', height: '40px', fontSize: '14px', paddingRight: '36px', borderRadius: '12px' }}
+          style={{ width: 'auto', height: '44px', fontSize: '14px', background: 'var(--surface)' }}
+          aria-label="File type"
         >
           {FILE_TYPE_FILTERS.map(f => (
             <option key={f.value} value={f.value}>{f.label}</option>
@@ -339,38 +318,27 @@ const MyFiles = () => {
           value={sort}
           onChange={(e) => startTransition(() => setSort(e.target.value))}
           className="input"
-          style={{ width: 'auto', height: '40px', fontSize: '14px', borderRadius: '12px' }}
+          style={{ width: 'auto', height: '44px', fontSize: '14px', background: 'var(--surface)' }}
+          aria-label="Sort by"
         >
           {SORT_OPTIONS.map(s => (
             <option key={s.value} value={s.value}>{s.label}</option>
           ))}
         </select>
 
-        {/* Toggle grid/list */}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: '4px', background: 'var(--bg-elevated)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border)' }}>
-          {[{ mode: 'grid', Icon: Grid3x3 }, { mode: 'list', Icon: List }].map(({ mode, Icon }) => (
-            <button
-              key={mode}
-              onClick={() => startTransition(() => setViewMode(mode))}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                border: 'none',
-                cursor: 'pointer',
-                background: viewMode === mode ? 'var(--surface)' : 'transparent',
-                color: viewMode === mode ? 'var(--primary)' : 'var(--text-muted)',
-                transition: 'all 0.2s',
-              }}
-            >
-              <Icon size={18} />
-            </button>
-          ))}
+        <div style={{ marginLeft: 'auto' }}>
+          <Segmented
+            label="Layout"
+            value={viewMode}
+            onChange={(mode) => startTransition(() => setViewMode(mode))}
+            options={[{ id: 'grid', icon: Grid3x3, title: 'Grid view' }, { id: 'list', icon: List, title: 'List view' }]}
+          />
         </div>
       </motion.div>
 
       {/* Folders and Files Display */}
       {isLoading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+        <div className="file-grid">
           {[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : totalItemsCount === 0 ? (
@@ -382,22 +350,22 @@ const MyFiles = () => {
             <motion.button
               className="btn btn-primary"
               onClick={openUpload}
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
-              style={{ borderRadius: 'var(--radius-button)' }}
+              
+              
+             
             >
               <Upload size={16} /> Upload your first file
             </motion.button>
           }
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
           
           {/* Folders Grid (Only shown when not filtering by specific file type) */}
           {folders.length > 0 && !filterType && (
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px' }}>Folders</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+              <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Folders</h2>
+              <div className="folder-grid">
                 {folders.map(folder => (
                   <FolderCard
                     key={folder._id}
@@ -416,9 +384,9 @@ const MyFiles = () => {
           {/* Files Grid/List */}
           {files.length > 0 && (
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px' }}>Files</h2>
+              <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Files</h2>
               {viewMode === 'grid' ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+                <div className="file-grid">
                   {files.map(file => (
                     <FileCard
                       key={file._id}
@@ -437,7 +405,7 @@ const MyFiles = () => {
                   ))}
                 </div>
               ) : (
-                <div className="table-container">
+                <div>
                   <FileList
                     files={files}
                     selectedIds={selectedIds}
@@ -471,7 +439,7 @@ const MyFiles = () => {
           />
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setRenameItem(null)}>Cancel</button>
-            <button className="btn btn-primary" onClick={handleRenameSubmit} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>Rename</button>
+            <button className="btn btn-primary" onClick={handleRenameSubmit}>Rename</button>
           </div>
         </div>
       </Modal>
@@ -489,7 +457,7 @@ const MyFiles = () => {
           />
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setShowNewFolder(false)}>Cancel</button>
-            <button className="btn btn-primary" onClick={handleCreateFolder} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>Create</button>
+            <button className="btn btn-primary" onClick={handleCreateFolder}>Create</button>
           </div>
         </div>
       </Modal>

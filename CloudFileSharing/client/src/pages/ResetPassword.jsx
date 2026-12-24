@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useForm } from 'react-hook-form';
-import { Lock, Eye, EyeOff, Cloud, CheckCircle } from 'lucide-react';
+import { Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { authService } from '../services/authService';
 import toast from 'react-hot-toast';
+import AuthLayout from '../components/layout/AuthLayout';
 
 const ResetPassword = () => {
   const { token } = useParams();
@@ -30,36 +30,15 @@ const ResetPassword = () => {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh', background: 'var(--bg)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px',
-    }}>
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        style={{ width: '100%', maxWidth: '400px', position: 'relative', zIndex: 1 }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <div style={{
-            width: '36px', height: '36px', borderRadius: '10px',
-            background: success ? 'var(--success)' : 'var(--primary)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            margin: '0 auto 20px',
-            transition: 'background 0.3s',
-          }}>
-            {success ? <CheckCircle size={20} color="white" /> : <Cloud size={20} color="white" />}
-          </div>
-          <h1 style={{ fontSize: '28px', fontWeight: 700, color: 'var(--text)', marginBottom: '8px' }}>
-            {success ? 'Password Reset!' : 'Set New Password'}
-          </h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-            {success ? 'Redirecting to sign in page...' : 'Choose a strong password'}
-          </p>
-        </div>
-
-        {!success && (
-          <div className="card" style={{ padding: '32px' }}>
+    <AuthLayout
+      headline="A fresh password, and you're back in."
+      title={success ? 'Password changed' : 'Set a new password'}
+      subtitle={success ? 'Taking you to the sign-in page…' : 'Use at least 8 characters.'}
+      footer={<Link to="/login" className="land-signin">Back to sign in</Link>}
+    >
+      {success ? (
+        <span className="icon-chip tone tone-mint"><CheckCircle size={22} /></span>
+      ) : (
             <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <label style={{ fontSize: '14px', fontWeight: 500, color: 'var(--text-secondary)' }}>New Password</label>
@@ -76,12 +55,13 @@ const ResetPassword = () => {
                   <button
                     type="button"
                     onClick={() => setShowPass(!showPass)}
+                    aria-label={showPass ? 'Hide password' : 'Show password'}
                     style={{ position: 'absolute', right: '16px', top: '50%', transform: 'translateY(-50%)', background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
                   >
                     {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
-                {errors.password && <p style={{ color: 'var(--error)', fontSize: '12px' }}>{errors.password.message}</p>}
+                {errors.password && <p style={{ color: 'var(--error)', fontSize: '13px' }}>{errors.password.message}</p>}
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -99,13 +79,13 @@ const ResetPassword = () => {
                     })}
                   />
                 </div>
-                {errors.confirmPassword && <p style={{ color: 'var(--error)', fontSize: '12px' }}>{errors.confirmPassword.message}</p>}
+                {errors.confirmPassword && <p style={{ color: 'var(--error)', fontSize: '13px' }}>{errors.confirmPassword.message}</p>}
               </div>
 
               <button
                 type="submit"
                 className="btn btn-primary"
-                style={{ width: '100%', borderRadius: 'var(--radius-button)', marginTop: '8px' }}
+                style={{ width: '100%', marginTop: '8px' }}
                 disabled={loading}
               >
                 {loading ? (
@@ -115,16 +95,8 @@ const ResetPassword = () => {
                 )}
               </button>
             </form>
-          </div>
-        )}
-
-        <div style={{ textAlign: 'center', marginTop: '32px' }}>
-          <Link to="/login" style={{ color: 'var(--text-secondary)', fontSize: '14px', textDecoration: 'none' }} className="hover-text-theme">
-            Back to Sign In
-          </Link>
-        </div>
-      </motion.div>
-    </div>
+      )}
+    </AuthLayout>
   );
 };
 

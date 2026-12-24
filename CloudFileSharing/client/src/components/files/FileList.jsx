@@ -48,14 +48,14 @@ const FileList = ({
   if (!files.length) return null;
 
   return (
-    <div style={{ background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border)', overflow: 'hidden' }}>
+    <div className="card scroll-x" style={{ padding: 0 }}>
+      <div style={{ minWidth: '720px' }}>
       {/* Header */}
       <div style={{
-        display: 'grid', gridTemplateColumns: '40px 1fr 100px 100px 80px 130px',
-        gap: '12px', padding: '10px 16px', alignItems: 'center',
+        display: 'grid', gridTemplateColumns: '40px minmax(0, 1fr) 90px 170px 60px 152px',
+        gap: '12px', padding: '12px 18px', alignItems: 'center',
         borderBottom: '1px solid var(--border)',
-        fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)',
-        textTransform: 'uppercase', letterSpacing: '0.5px',
+        fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)', background: 'var(--surface-2)',
       }}>
         <div />
         <div>Name</div>
@@ -89,11 +89,11 @@ const FileList = ({
               }}
               style={{
                 display: 'grid',
-                gridTemplateColumns: '40px 1fr 100px 100px 80px 130px',
-                gap: '12px', padding: '10px 16px', alignItems: 'center',
+                gridTemplateColumns: '40px minmax(0, 1fr) 90px 170px 60px 152px',
+                gap: '12px', padding: '12px 18px', alignItems: 'center',
                 borderBottom: '1px solid var(--border)',
                 cursor: 'pointer', transition: 'background 0.15s, box-shadow 0.2s',
-                background: isSelected ? 'rgba(79,70,229,0.08)' : (isHighlighted ? 'rgba(124, 92, 255, 0.05)' : 'transparent'),
+                background: isSelected ? 'rgba(var(--primary-rgb), 0.08)' : (isHighlighted ? 'rgba(var(--primary-rgb), 0.05)' : 'transparent'),
                 boxShadow: isHighlighted ? 'inset 2px 0 0 var(--primary)' : 'none',
                 userSelect: 'none',
               }}
@@ -111,66 +111,63 @@ const FileList = ({
               {/* Name */}
               <div style={{ minWidth: 0 }}>
                 <div style={{
-                  fontSize: '13px', fontWeight: 500, color: 'var(--text)',
+                  fontSize: '14px', fontWeight: 600, color: 'var(--text)',
                   overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                 }}>
                   {file.name}
                 </div>
-                <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px' }}>
                   {file.extension?.toUpperCase() || 'FILE'}
                 </div>
               </div>
 
               {/* Size */}
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <div className="mono" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                 {formatBytes(file.size)}
               </div>
 
               {/* Date */}
-              <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+              <div style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
                 {formatDate(file.updatedAt)}
               </div>
 
               {/* Status */}
               <div style={{ display: 'flex', gap: '4px' }}>
-                {file.isFavorite && <Star size={13} style={{ color: '#FCD34D' }} fill="#FCD34D" />}
-                {file.isShared && <Share2 size={13} style={{ color: 'var(--primary)' }} />}
+                {file.isFavorite && <Star size={15} style={{ color: 'var(--star)' }} fill="currentColor" />}
+                {file.isShared && <Share2 size={15} style={{ color: 'var(--primary)' }} />}
               </div>
 
               {/* Actions */}
-              <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end', alignItems: 'center' }}>
+              <div style={{ display: 'flex', gap: 0, justifyContent: 'flex-end', alignItems: 'center' }}>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onToggleFavorite?.(file._id);
                   }}
-                  className="btn btn-ghost btn-sm hover-show"
-                  style={{ padding: '4px', opacity: file.isFavorite ? 1 : 0.6 }}
-                  title={file.isFavorite ? "Remove from Favorites" : "Add to Favorites"}
+                  className="icon-btn"
+                                    title={file.isFavorite ? "Remove from Favorites" : "Add to Favorites"}
                 >
-                  <Star size={14} style={{ color: file.isFavorite ? '#FCD34D' : 'inherit' }} fill={file.isFavorite ? '#FCD34D' : 'none'} />
+                  <Star size={16} style={{ color: file.isFavorite ? 'var(--star)' : 'inherit' }} fill={file.isFavorite ? 'currentColor' : 'none'} />
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     onShare?.(file);
                   }}
-                  className="btn btn-ghost btn-sm hover-show"
-                  style={{ padding: '4px', opacity: 0.6 }}
+                  className="icon-btn"
                   title="Share"
                 >
-                  <Share2 size={14} />
+                  <Share2 size={16} />
                 </button>
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
                     handleDownload(file);
                   }}
-                  className="btn btn-ghost btn-sm hover-show"
-                  style={{ padding: '4px', opacity: 0.6 }}
+                  className="icon-btn"
                   title="Download"
                 >
-                  <Download size={14} />
+                  <Download size={16} />
                 </button>
                 <button
                   onClick={(e) => {
@@ -178,17 +175,18 @@ const FileList = ({
                     positionMenu(e.clientX, e.clientY);
                     setMenuFile(file);
                   }}
-                  className="btn btn-ghost btn-sm"
-                  style={{ padding: '4px', opacity: 0.6 }}
+                  className="icon-btn"
                   title="More actions"
                 >
-                  <MoreVertical size={14} />
+                  <MoreVertical size={16} />
                 </button>
               </div>
             </motion.div>
           );
         })}
       </AnimatePresence>
+
+      </div>
 
       {/* Context menu */}
       {menuFile && (

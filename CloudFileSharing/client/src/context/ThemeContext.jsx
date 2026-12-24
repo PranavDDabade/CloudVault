@@ -4,7 +4,7 @@ const ThemeContext = createContext(null);
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('cloudvault_theme') || 'dark';
+    return localStorage.getItem('cloudvault_theme_v2') || 'light';
   });
 
   useEffect(() => {
@@ -14,7 +14,7 @@ export const ThemeProvider = ({ children }) => {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('cloudvault_theme', theme);
+    localStorage.setItem('cloudvault_theme_v2', theme);
   }, [theme]);
 
   const toggleTheme = useCallback(() => {

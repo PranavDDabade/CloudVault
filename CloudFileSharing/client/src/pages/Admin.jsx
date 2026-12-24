@@ -1,6 +1,9 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Shield, Users, BarChart2, Search, CheckCircle, XCircle } from 'lucide-react';
+import { BarChart2, CheckCircle, Files, HardDrive, Search, Share2, Shield, Upload, UserPlus, Users, XCircle } from 'lucide-react';
+import StatsCard from '../components/dashboard/StatsCard';
+import PageHeader from '../components/ui/PageHeader';
+import Segmented from '../components/ui/Segmented';
 import api from '../services/api';
 import { Avatar, SkeletonRow } from '../components/ui/index.jsx';
 import { formatBytes } from '../utils/formatters';
@@ -47,78 +50,36 @@ const Admin = () => {
   ];
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-      {/* Page Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: 'var(--gap-lg)' }}>
-        <div style={{
-          width: '40px', height: '40px', borderRadius: '12px',
-          background: 'rgba(239, 68, 68, 0.1)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-        }}>
-          <Shield size={20} style={{ color: 'var(--error)' }} />
-        </div>
-        <div>
-          <h1 className="text-page-title">Admin Panel</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Platform management, user accounts control, and analytics</p>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div style={{
-        display: 'flex', gap: '4px', background: 'var(--bg-elevated)',
-        padding: '4px', borderRadius: '12px', border: '1px solid var(--border)',
-        marginBottom: 'var(--gap-lg)', width: 'fit-content'
-      }}>
-        {TABS.map(({ id, label, icon: Icon }) => (
-          <button key={id} onClick={() => setTab(id)}
-            style={{
-              padding: '10px 20px', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
-              cursor: 'pointer', border: 'none', transition: 'all 0.3s',
-              background: tab === id ? 'var(--surface)' : 'transparent',
-              color: tab === id ? 'var(--primary)' : 'var(--text-secondary)',
-              display: 'flex', alignItems: 'center', gap: '8px',
-            }}>
-            <Icon size={16} /> {label}
-          </button>
-        ))}
-      </div>
+    <div>
+      <PageHeader icon={Shield} tone="rose" title="Admin Panel" subtitle="Platform totals and user accounts">
+        <Segmented label="Admin section" value={tab} onChange={setTab} options={TABS} />
+      </PageHeader>
 
       <AnimatePresence mode="wait">
         {/* Overview */}
         {tab === 'overview' && (
           <motion.div key="overview" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 'var(--gap-grid)' }}>
-              {[
-                { label: 'Total Users', value: stats?.totalUsers || 0, color: 'var(--primary)' },
-                { label: 'Active Users', value: stats?.activeUsers || 0, color: 'var(--success)' },
-                { label: 'Total Files', value: stats?.totalFiles || 0, color: '#06B6D4' },
-                { label: 'Total Shares', value: stats?.totalShares || 0, color: 'var(--warning)' },
-                { label: 'New Users (Month)', value: stats?.newUsersThisMonth || 0, color: '#8B5CF6' },
-                { label: 'Files This Week', value: stats?.filesThisWeek || 0, color: '#EC4899' },
-                { label: 'Storage Used', value: formatBytes(stats?.storage?.totalUsed || 0), color: 'var(--error)' },
-              ].map(({ label, value, color }, i) => (
-                <motion.div
-                  key={label}
-                  className="card"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    minHeight: '140px',
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-                    <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color }} />
-                    <span style={{ fontSize: '12px', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{label}</span>
-                  </div>
-                  <div style={{ marginTop: '20px' }}>
-                    <p style={{ fontSize: '28px', fontWeight: 800, color: 'var(--text)', lineHeight: 1, letterSpacing: '-0.02em' }}>{value}</p>
-                  </div>
-                </motion.div>
-              ))}
+            <div className="bento">
+              <section className="card tone tone-sky s-6" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '24px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <h2 style={{ fontSize: '20px' }}>Storage used by everyone</h2>
+                  <HardDrive size={26} strokeWidth={1.75} />
+                </div>
+                <div>
+                  <p style={{ fontFamily: 'var(--font-head)', fontSize: '48px', fontWeight: 600, lineHeight: 1.1, letterSpacing: '-0.02em' }}>
+                    {formatBytes(stats?.storage?.totalUsed || 0)}
+                  </p>
+                  <p style={{ fontSize: '14px' }}>across {stats?.totalFiles || 0} files</p>
+                </div>
+              </section>
+              <section className="s-6 stat-grid" aria-label="Users">
+                <StatsCard title="Total users" value={stats?.totalUsers || 0} icon={Users} tone="lilac" index={0} />
+                <StatsCard title="Active users" value={stats?.activeUsers || 0} icon={CheckCircle} tone="mint" index={1} />
+                <StatsCard title="New this month" value={stats?.newUsersThisMonth || 0} icon={UserPlus} tone="butter" index={2} />
+                <StatsCard title="Total shares" value={stats?.totalShares || 0} icon={Share2} index={3} />
+              </section>
+              <div className="s-6"><StatsCard title="Total files" value={stats?.totalFiles || 0} icon={Files} index={4} /></div>
+              <div className="s-6"><StatsCard title="Files added this week" value={stats?.filesThisWeek || 0} icon={Upload} index={5} /></div>
             </div>
           </motion.div>
         )}
@@ -128,15 +89,15 @@ const Admin = () => {
           <motion.div key="users" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
             <div style={{ position: 'relative', marginBottom: 'var(--gap-lg)', maxWidth: '400px' }}>
               <Search size={16} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-              <input className="input" style={{ paddingLeft: '48px', height: '44px', borderRadius: 'var(--radius-input)' }} placeholder="Search users by name or email..." value={search}
+              <input className="input" style={{ paddingLeft: '48px', height: '46px', background: 'var(--surface)' }} placeholder="Search users by name or email..." value={search}
                 onChange={(e) => setSearch(e.target.value)} />
             </div>
 
-            <div className="table-container">
+            <div className="card scroll-x" style={{ padding: 0 }}>
+              <div style={{ minWidth: '760px' }}>
               <div style={{
                 display: 'grid', gridTemplateColumns: '1fr 1fr 120px 100px 120px', gap: '16px',
-                padding: '16px 24px', fontSize: '12px', fontWeight: 600, color: 'var(--text-secondary)',
-                textTransform: 'uppercase', letterSpacing: '1px',
+                padding: '16px 24px', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)',
                 background: 'var(--bg-elevated)', borderBottom: '1px solid var(--border)'
               }}>
                 <div>User</div><div>Email</div><div>Storage</div><div>Role</div><div>Status</div>
@@ -159,22 +120,17 @@ const Admin = () => {
                       <span style={{ fontSize: '13px', color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{u.email}</span>
                       <span style={{ fontSize: '13px', color: 'var(--text-secondary)', fontWeight: 500 }}>{formatBytes(u.storageUsed || 0)}</span>
                       <span className={`badge badge-${u.role === 'admin' ? 'danger' : 'primary'}`} style={{ width: 'fit-content' }}>{u.role}</span>
-                      <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} onClick={() => toggleUserStatus(u._id, u.isActive)}
-                        style={{
-                          background: u.isActive ? 'rgba(52,211,153,0.1)' : 'rgba(239,68,68,0.1)',
-                          border: `1px solid ${u.isActive ? 'rgba(52,211,153,0.2)' : 'rgba(239,68,68,0.2)'}`,
-                          borderRadius: '8px', padding: '6px 12px', cursor: 'pointer',
-                          display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600,
-                          color: u.isActive ? 'var(--success)' : 'var(--error)',
-                          width: 'fit-content',
-                          height: '32px'
-                        }}>
+                      <button type="button" onClick={() => toggleUserStatus(u._id, u.isActive)}
+                        className={`badge badge-${u.isActive ? 'success' : 'danger'}`}
+                        title={u.isActive ? 'Click to disable this user' : 'Click to enable this user'}
+                        style={{ border: 'none', cursor: 'pointer', width: 'fit-content', height: '32px' }}>
                         {u.isActive ? <CheckCircle size={13} /> : <XCircle size={13} />}
                         {u.isActive ? 'Active' : 'Disabled'}
-                      </motion.button>
+                      </button>
                     </motion.div>
                   ))
               )}
+              </div>
             </div>
           </motion.div>
         )}

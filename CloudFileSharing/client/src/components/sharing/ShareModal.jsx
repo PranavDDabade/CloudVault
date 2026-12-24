@@ -160,12 +160,12 @@ const ShareModal = ({ file, isOpen, onClose }) => {
                 {[{ id: 'link', label: 'Share Link', icon: Link2 }, { id: 'email', label: 'Email', icon: Mail }].map(({ id, label, icon: Icon }) => (
                   <button key={id} onClick={() => setTab(id)}
                     style={{
-                      flex: 1, padding: '8px', borderRadius: '8px', fontSize: '13px', fontWeight: 600,
+                      flex: 1, padding: '8px', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
                       cursor: 'pointer', border: 'none', transition: 'all 0.2s',
                       background: tab === id ? 'var(--surface)' : 'transparent',
                       color: tab === id ? 'var(--text)' : 'var(--text-muted)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
-                      boxShadow: tab === id ? '0 1px 4px rgba(0,0,0,0.3)' : 'none',
+                      boxShadow: tab === id ? 'var(--shadow-sm)' : 'none',
                     }}>
                     <Icon size={14} /> {label}
                   </button>
@@ -175,7 +175,7 @@ const ShareModal = ({ file, isOpen, onClose }) => {
 
             {/* Permissions */}
             <div style={{ background: 'var(--surface-2)', borderRadius: '12px', padding: '16px', border: '1px solid var(--border)' }}>
-              <p style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '12px',  }}>
                 Permissions
               </p>
               {[
@@ -185,9 +185,9 @@ const ShareModal = ({ file, isOpen, onClose }) => {
                 <div key={key} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
                     <Icon size={14} style={{ color: 'var(--text-muted)' }} />
-                    <span style={{ fontSize: '13px', color: 'var(--text)' }}>{label}</span>
+                    <span style={{ fontSize: '14px', color: 'var(--text)' }}>{label}</span>
                   </div>
-                  <input type="checkbox" checked={config[key]} onChange={(e) => setConfig(p => ({ ...p, [key]: e.target.checked }))} />
+                  <input type="checkbox" style={{ width: '17px', height: '17px', accentColor: 'var(--primary-solid)' }} checked={config[key]} onChange={(e) => setConfig(p => ({ ...p, [key]: e.target.checked }))} />
                 </div>
               ))}
             </div>
@@ -195,32 +195,32 @@ const ShareModal = ({ file, isOpen, onClose }) => {
             {/* Password */}
             <div style={{ background: 'var(--surface-2)', borderRadius: '12px', padding: '16px', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <input type="checkbox" id="has-password" checked={config.hasPassword}
+                <input type="checkbox" style={{ width: '17px', height: '17px', accentColor: 'var(--primary-solid)' }} id="has-password" checked={config.hasPassword}
                   onChange={(e) => setConfig(p => ({ ...p, hasPassword: e.target.checked }))} />
-                <label htmlFor="has-password" style={{ fontSize: '13px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <label htmlFor="has-password" style={{ fontSize: '14px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                   <Lock size={14} /> Password protect
                 </label>
               </div>
               {config.hasPassword && (
                 <input type="password" placeholder={editMode && share?.hasPassword ? "Enter new password to change" : "Enter password"} value={config.password}
                   onChange={(e) => setConfig(p => ({ ...p, password: e.target.value }))}
-                  className="input" style={{ fontSize: '13px', height: '38px' }} />
+                  className="input" style={{ fontSize: '14px', height: '38px' }} />
               )}
             </div>
 
             {/* Expiry */}
             <div style={{ background: 'var(--surface-2)', borderRadius: '12px', padding: '16px', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-                <input type="checkbox" id="has-expiry" checked={config.hasExpiry}
+                <input type="checkbox" style={{ width: '17px', height: '17px', accentColor: 'var(--primary-solid)' }} id="has-expiry" checked={config.hasExpiry}
                   onChange={(e) => setConfig(p => ({ ...p, hasExpiry: e.target.checked }))} />
-                <label htmlFor="has-expiry" style={{ fontSize: '13px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+                <label htmlFor="has-expiry" style={{ fontSize: '14px', color: 'var(--text)', display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
                   <Clock size={14} /> Set expiry date
                 </label>
               </div>
               {config.hasExpiry && (
                 <input type="datetime-local" value={config.expiresAt}
                   onChange={(e) => setConfig(p => ({ ...p, expiresAt: e.target.value }))}
-                  className="input" style={{ fontSize: '13px', height: '38px' }} />
+                  className="input" style={{ fontSize: '14px', height: '38px' }} />
               )}
             </div>
 
@@ -228,7 +228,7 @@ const ShareModal = ({ file, isOpen, onClose }) => {
             {!editMode && tab === 'email' && (
               <input placeholder="Enter emails separated by commas" value={config.emails}
                 onChange={(e) => setConfig(p => ({ ...p, emails: e.target.value }))}
-                className="input" style={{ fontSize: '13px' }} />
+                className="input" style={{ fontSize: '14px' }} />
             )}
 
             <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
@@ -259,27 +259,27 @@ const ShareModal = ({ file, isOpen, onClose }) => {
         {/* Share link display (Only when NOT editing) */}
         {share && !editMode && (
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-            <div style={{ background: 'rgba(124, 92, 255, 0.08)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(124, 92, 255, 0.2)', marginBottom: '12px' }}>
+            <div style={{ background: 'rgba(var(--primary-rgb), 0.08)', borderRadius: '12px', padding: '16px', border: '1px solid rgba(var(--primary-rgb), 0.2)', marginBottom: '12px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                <p style={{ fontSize: '12px', color: 'var(--primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <Check size={14} /> Already Shared
+                <p style={{ fontSize: '13px', color: 'var(--primary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <Check size={14} /> Link is active
                 </p>
                 {share.hasPassword && (
-                  <span style={{ fontSize: '11px', background: 'var(--surface)', padding: '2px 6px', borderRadius: '4px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ fontSize: '13px', background: 'var(--surface)', padding: '2px 6px', borderRadius: '4px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Lock size={12} /> Password Protected
                   </span>
                 )}
               </div>
               
               <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                <input readOnly value={share.publicLink || (share.linkToken ? `${window.location.origin}/#/share/${share.linkToken}` : '')} className="input" style={{ fontSize: '12px', height: '36px', flex: 1 }} />
+                <input readOnly value={share.publicLink || (share.linkToken ? `${window.location.origin}/#/share/${share.linkToken}` : '')} className="input" style={{ fontSize: '13px', height: '36px', flex: 1 }} />
                 <button onClick={copyLink} className="btn btn-primary btn-sm" style={{ flexShrink: 0 }}>
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                 </button>
               </div>
               
               {share.expiresAt && (
-                <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '8px' }}>
                   Expires: {new Date(share.expiresAt).toLocaleDateString()} {new Date(share.expiresAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
                 </p>
               )}

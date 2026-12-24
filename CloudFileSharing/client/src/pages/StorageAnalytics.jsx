@@ -1,18 +1,20 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
-  BarChart3, HardDrive, Trash2, FileText, Star, Share2,
+  BarChart3, Trash2, FileText, Star, Share2,
   FolderOpen, Download, Eye, RefreshCw, TrendingUp,
   Upload, Clock, Activity,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { formatBytes, formatDate, formatCount } from '../utils/formatters';
 import { StoragePieChart, UploadTrendChart, StorageTypeBar, TopFilesBarChart } from '../components/dashboard/StorageChart';
+import StatsCard from '../components/dashboard/StatsCard';
+import PageHeader from '../components/ui/PageHeader';
 import { SkeletonCard } from '../components/ui/index.jsx';
 import api from '../services/api';
 import toast from 'react-hot-toast';
 
-// â”€â”€ Activity icon + color map â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Activity icon + color map ─────────────────────────────────────────────────
 const ACTION_META = {
   upload:          { icon: Upload,    color: '#34D399', label: 'Uploaded' },
   download:        { icon: Download,  color: '#06B6D4', label: 'Downloaded' },
@@ -20,7 +22,7 @@ const ACTION_META = {
   restore:         { icon: RefreshCw, color: '#F59E0B', label: 'Restored' },
   permanent_delete:{ icon: Trash2,    color: '#DC2626', label: 'Deleted Forever' },
   rename:          { icon: FileText,  color: '#8B5CF6', label: 'Renamed' },
-  move:            { icon: FolderOpen,color: '#7C5CFF', label: 'Moved' },
+  move:            { icon: FolderOpen,color: '#2563EB', label: 'Moved' },
   copy:            { icon: FileText,  color: '#06B6D4', label: 'Duplicated' },
   share:           { icon: Share2,    color: '#3B82F6', label: 'Shared' },
   favorite:        { icon: Star,      color: '#F59E0B', label: 'Starred' },
@@ -28,40 +30,14 @@ const ACTION_META = {
   login:           { icon: Activity,  color: '#94A3B8', label: 'Logged In' },
 };
 
-// â”€â”€ Stat Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const StatCard = ({ label, value, icon: Icon, color, bg, delay = 0, sub }) => (
-  <motion.div
-    className="card"
-    style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '130px' }}
-    initial={{ opacity: 0, y: 16 }}
-    animate={{ opacity: 1, y: 0 }}
-    transition={{ delay, duration: 0.35 }}
-    whileHover={{ y: -2, boxShadow: '0 8px 30px rgba(0,0,0,0.12)' }}
-  >
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-      <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon size={18} style={{ color }} />
-      </div>
-      <span style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</span>
-    </div>
-    <div>
-      <p style={{ fontSize: '26px', fontWeight: 800, color: 'var(--text)', lineHeight: 1, letterSpacing: '-0.02em', marginBottom: '4px' }}>{value}</p>
-      {sub && <p style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{sub}</p>}
-    </div>
-  </motion.div>
-);
-
-// â”€â”€ Section Header â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-const SectionHeader = ({ icon: Icon, title, color }) => (
-  <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-    <div style={{ width: '30px', height: '30px', borderRadius: '8px', background: `${color}18`, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon size={15} style={{ color }} />
-    </div>
-    <h2 style={{ fontSize: '15px', fontWeight: 700, color: 'var(--text)' }}>{title}</h2>
+const SectionHeader = ({ icon: Icon, title }) => (
+  <div className="tile-head" style={{ justifyContent: 'flex-start' }}>
+    <Icon size={19} strokeWidth={1.9} style={{ flexShrink: 0 }} />
+    <h2>{title}</h2>
   </div>
 );
 
-// â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Main Component ────────────────────────────────────────────────────────────
 const StorageAnalytics = () => {
   const { user } = useAuth();
   const [stats, setStats] = useState(null);
@@ -88,104 +64,72 @@ const StorageAnalytics = () => {
   const totalUsed    = user?.storageUsed  || 0;
   const freeSpace    = Math.max(totalLimit - totalUsed, 0);
   const storagePercent = totalLimit > 0 ? Math.min((totalUsed / totalLimit) * 100, 100) : 0;
-  const barColor = storagePercent > 90 ? 'var(--error)' : storagePercent > 70 ? 'var(--warning)' : 'var(--primary)';
 
   const maxTypeSize = stats?.fileTypes?.length ? Math.max(...stats.fileTypes.map(t => t.totalSize)) : 1;
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-
-      {/* â”€â”€ Page Header â”€â”€ */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--gap-lg)', flexWrap: 'wrap', gap: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <div style={{ width: '44px', height: '44px', borderRadius: '12px', background: 'rgba(124,92,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <BarChart3 size={22} style={{ color: 'var(--primary)' }} />
-          </div>
-          <div>
-            <h1 className="text-page-title">Storage Analytics</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginTop: '2px' }}>
-              Detailed breakdown of your cloud vault
-            </p>
-          </div>
-        </div>
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={() => loadStats(true)}
-          disabled={refreshing}
-          className="btn btn-secondary btn-sm"
-          style={{ height: '38px', borderRadius: 'var(--radius-button)', gap: '8px' }}
-        >
-          <RefreshCw size={14} style={{ animation: refreshing ? 'spinSlow 1s linear infinite' : 'none' }} />
-          {refreshing ? 'Refreshingâ€¦' : 'Refresh'}
-        </motion.button>
-      </div>
+    <div>
+      <PageHeader icon={BarChart3} tone="sky" title="Storage Analytics" subtitle="See what fills your vault and what gets used">
+        <button className="btn btn-secondary" onClick={() => loadStats(true)} disabled={refreshing}>
+          <RefreshCw size={16} style={{ animation: refreshing ? 'spinSlow 1s linear infinite' : 'none' }} />
+          {refreshing ? 'Refreshing…' : 'Refresh'}
+        </button>
+      </PageHeader>
 
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+        <div className="file-grid">
           {[...Array(8)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : (
         <>
-          {/* â”€â”€ Row 1: 6 Stat Cards â”€â”€ */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 'var(--gap-grid)', marginBottom: 'var(--gap-lg)' }}>
-            <StatCard label="Storage Used"   value={formatBytes(totalUsed)}          icon={HardDrive}  color="#3B82F6" bg="rgba(59,130,246,0.1)"   delay={0}    sub={`of ${formatBytes(totalLimit)}`} />
-            <StatCard label="Free Space"     value={formatBytes(freeSpace)}          icon={HardDrive}  color="#34D399" bg="rgba(52,211,153,0.1)"   delay={0.04} />
-            <StatCard label="Total Files"    value={String(stats?.totalFiles ?? 0)}  icon={FileText}   color="#06B6D4" bg="rgba(6,182,212,0.1)"    delay={0.08} sub={`${stats?.folderCount ?? 0} folder${stats?.folderCount !== 1 ? 's' : ''}`} />
-            <StatCard label="In Trash"       value={String(stats?.trashCount ?? 0)} icon={Trash2}     color="#EF4444" bg="rgba(239,68,68,0.1)"    delay={0.12} />
-            <StatCard label="Favorites"      value={String(stats?.favoritesCount ?? 0)} icon={Star}   color="#F59E0B" bg="rgba(245,158,11,0.1)"   delay={0.16} />
-            <StatCard label="Total Downloads" value={formatCount(stats?.totalDownloads ?? 0)} icon={Download} color="#8B5CF6" bg="rgba(139,92,246,0.1)" delay={0.2} sub={`${formatCount(stats?.totalViews ?? 0)} views`} />
-          </div>
+          <div className="bento">
+            {/* Quota */}
+            <section className="card tone tone-sky s-6" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '24px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '16px' }}>
+                <div>
+                  <h2 style={{ fontSize: '20px' }}>Storage quota</h2>
+                  <p style={{ fontSize: '14px' }}>{formatBytes(totalUsed)} used of {formatBytes(totalLimit)}</p>
+                </div>
+                <p style={{ fontFamily: 'var(--font-head)', fontSize: '34px', fontWeight: 600, lineHeight: 1 }}>{Math.round(storagePercent)}%</p>
+              </div>
+              <div className="storage-bar" style={{ height: '14px' }}>
+                <motion.div
+                  className={`storage-bar-fill ${storagePercent > 80 ? 'warning' : ''}`}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${storagePercent}%` }}
+                  transition={{ duration: 0.8, ease: 'easeOut' }}
+                />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', fontSize: '14px' }}>
+                <span>{formatBytes(freeSpace)} free</span>
+                {storagePercent > 80 && <strong>Running low on space</strong>}
+                <span style={{ textTransform: 'capitalize' }}>{user?.plan || 'free'} plan</span>
+              </div>
+            </section>
 
-          {/* â”€â”€ Storage Quota Bar â”€â”€ */}
-          <motion.div className="card" style={{ marginBottom: 'var(--gap-lg)' }}
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.22 }}>
-            <SectionHeader icon={HardDrive} title="Storage Quota" color="#3B82F6" />
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{formatBytes(totalUsed)} used of {formatBytes(totalLimit)}</span>
-              <span style={{ fontSize: '14px', fontWeight: 700, color: barColor }}>{Math.round(storagePercent)}%</span>
-            </div>
-            <div style={{ height: '10px', borderRadius: '6px', background: 'var(--surface-3)', overflow: 'hidden', marginBottom: '8px' }}>
-              <motion.div
-                style={{ height: '100%', borderRadius: '6px', background: `linear-gradient(90deg, var(--primary), ${barColor})` }}
-                initial={{ width: 0 }}
-                animate={{ width: `${storagePercent}%` }}
-                transition={{ duration: 1, ease: 'easeOut', delay: 0.3 }}
-              />
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Free: {formatBytes(freeSpace)}</span>
-              {storagePercent > 80 && (
-                <span style={{ fontSize: '12px', color: 'var(--warning)', fontWeight: 600 }}>
-                  âš  Running low on space
-                </span>
-              )}
-              <span style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Plan: {user?.plan || 'free'}</span>
-            </div>
-          </motion.div>
-
-          {/* â”€â”€ Row 2: Upload Trend + Type Distribution â”€â”€ */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--gap-grid)', marginBottom: 'var(--gap-lg)' }}>
+            <section className="s-6 stat-grid" aria-label="Totals">
+              <StatsCard title="Files" value={stats?.totalFiles ?? 0} subtitle={`${stats?.folderCount ?? 0} folder${stats?.folderCount !== 1 ? 's' : ''}`} icon={FileText} tone="lilac" index={0} />
+              <StatsCard title="Downloads" value={formatCount(stats?.totalDownloads ?? 0)} subtitle={`${formatCount(stats?.totalViews ?? 0)} views`} icon={Download} tone="mint" index={1} />
+              <StatsCard title="Favorites" value={stats?.favoritesCount ?? 0} icon={Star} tone="butter" index={2} />
+              <StatsCard title="In trash" value={stats?.trashCount ?? 0} icon={Trash2} index={3} />
+            </section>
 
             {/* Upload Trend Chart */}
-            <motion.div className="card"
+            <motion.div className="card s-7"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26 }}>
-              <SectionHeader icon={TrendingUp} title="Upload Activity â€” Last 30 Days" color="var(--primary)" />
+              <SectionHeader icon={TrendingUp} title="Uploads in the last 30 days" />
               <UploadTrendChart data={stats?.uploadTrend || []} />
             </motion.div>
 
             {/* Donut chart */}
-            <motion.div className="card"
+            <motion.div className="card s-5"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-              <SectionHeader icon={BarChart3} title="Distribution by Type" color="#06B6D4" />
+              <SectionHeader icon={BarChart3} title="Storage by type" />
               <StoragePieChart data={stats?.fileTypes || []} />
             </motion.div>
-          </div>
-
-          {/* â”€â”€ Row 3: Type Breakdown Bar List â”€â”€ */}
-          <motion.div className="card" style={{ marginBottom: 'var(--gap-lg)' }}
+            <motion.div className="card"
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.34 }}>
-            <SectionHeader icon={FileText} title="Storage Breakdown by File Type" color="#34D399" />
+            <SectionHeader icon={FileText} title="Size and count by type" />
             {stats?.fileTypes?.length > 0 ? (
               stats.fileTypes.map(t => (
                 <StorageTypeBar
@@ -203,12 +147,9 @@ const StorageAnalytics = () => {
             )}
           </motion.div>
 
-          {/* â”€â”€ Row 4: Top Downloads + Top Viewed â”€â”€ */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 'var(--gap-grid)', marginBottom: 'var(--gap-lg)' }}>
-
-            <motion.div className="card"
+            <motion.div className="card s-6"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.38 }}>
-              <SectionHeader icon={Download} title="Most Downloaded Files" color="#8B5CF6" />
+              <SectionHeader icon={Download} title="Most downloaded" />
               <TopFilesBarChart
                 data={stats?.topDownloaded || []}
                 dataKey="downloadCount"
@@ -222,14 +163,14 @@ const StorageAnalytics = () => {
               )}
             </motion.div>
 
-            <motion.div className="card"
+            <motion.div className="card s-6"
               initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.42 }}>
-              <SectionHeader icon={Eye} title="Most Viewed Files" color="#06B6D4" />
+              <SectionHeader icon={Eye} title="Most viewed" />
               <TopFilesBarChart
                 data={stats?.topViewed || []}
                 dataKey="viewCount"
                 label="views"
-                color="#06B6D4"
+                color="#0D9488"
               />
               {(!stats?.topViewed?.length) && (
                 <p style={{ color: 'var(--text-muted)', fontSize: '13px', textAlign: 'center', padding: '8px' }}>
@@ -237,12 +178,9 @@ const StorageAnalytics = () => {
                 </p>
               )}
             </motion.div>
-          </div>
-
-          {/* â”€â”€ Row 5: Recent Activity Timeline â”€â”€ */}
           <motion.div className="card"
             initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.46 }}>
-            <SectionHeader icon={Clock} title="Recent Activity" color="#F59E0B" />
+            <SectionHeader icon={Clock} title="Recent activity" />
 
             {stats?.recentActivity?.length > 0 ? (
               <div style={{ position: 'relative', paddingLeft: '24px' }}>
@@ -264,7 +202,7 @@ const StorageAnalytics = () => {
                       <div style={{
                         position: 'absolute', left: '-20px', top: '4px',
                         width: '12px', height: '12px', borderRadius: '50%',
-                        background: meta.color, border: '2px solid var(--bg)',
+                        background: meta.color, border: '2px solid var(--surface)',
                         flexShrink: 0, zIndex: 1,
                       }} />
 
@@ -275,21 +213,21 @@ const StorageAnalytics = () => {
 
                       {/* Content */}
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text)', marginBottom: '2px' }}>
+                        <p style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text)', marginBottom: '2px' }}>
                           {meta.label}
                           {log.resourceName && (
-                            <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}> â€” {log.resourceName}</span>
+                            <span style={{ color: 'var(--text-secondary)', fontWeight: 400 }}> — {log.resourceName}</span>
                           )}
                         </p>
                         {log.description && (
-                          <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginBottom: '2px' }}>{log.description}</p>
+                          <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '2px' }}>{log.description}</p>
                         )}
-                        <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{formatDate(log.createdAt)}</p>
+                        <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{formatDate(log.createdAt)}</p>
                       </div>
 
                       {/* Resource type badge */}
                       {log.resourceType && (
-                        <span className="badge badge-primary" style={{ fontSize: '10px', height: '20px', flexShrink: 0, textTransform: 'capitalize' }}>
+                        <span className="badge badge-primary" style={{ flexShrink: 0, textTransform: 'capitalize' }}>
                           {log.resourceType}
                         </span>
                       )}
@@ -304,6 +242,7 @@ const StorageAnalytics = () => {
               </div>
             )}
           </motion.div>
+          </div>
         </>
       )}
     </div>

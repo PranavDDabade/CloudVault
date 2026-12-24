@@ -1,4 +1,4 @@
-﻿import {
+import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
   BarChart, Bar,
@@ -6,33 +6,33 @@
 import { formatBytes } from '../../utils/formatters';
 
 export const TYPE_COLORS = {
-  image:        '#7C5CFF',
-  video:        '#F59E0B',
-  audio:        '#06B6D4',
-  document:     '#34D399',
-  spreadsheet:  '#10B981',
-  presentation: '#EF4444',
-  archive:      '#8B5CF6',
-  code:         '#3B82F6',
+  video:        '#2563EB',
+  image:        '#8B5CF6',
+  document:     '#10B981',
+  audio:        '#F59E0B',
+  presentation: '#F97316',
+  spreadsheet:  '#0D9488',
+  code:         '#06B6D4',
+  archive:      '#64748B',
   other:        '#94A3B8',
 };
 
-const FALLBACK_COLORS = ['#7C5CFF','#8B5CF6','#34D399','#F59E0B','#EF4444','#06B6D4','#3B82F6','#94A3B8'];
+const FALLBACK_COLORS = ['#2563EB','#8B5CF6','#10B981','#F59E0B','#F97316','#0D9488','#06B6D4','#94A3B8'];
 
-// â”€â”€ Custom Tooltip shared â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Custom Tooltip shared ─────────────────────────────────────────────────────
 const PieTooltip = ({ active, payload }) => {
   if (!active || !payload?.length) return null;
   return (
     <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: '12px', padding: '10px 14px', fontSize: '13px', boxShadow: 'var(--shadow-md)' }}>
       <p style={{ color: 'var(--text)', fontWeight: 600, marginBottom: '2px', textTransform: 'capitalize' }}>{payload[0].name}</p>
       <p style={{ color: payload[0].payload.fill, fontWeight: 500 }}>
-        {formatBytes(payload[0].value)} Â· {payload[0].payload.count} files
+        {formatBytes(payload[0].value)} · {payload[0].payload.count} files
       </p>
     </div>
   );
 };
 
-// â”€â”€ Donut Pie Chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Donut Pie Chart ───────────────────────────────────────────────────────────
 export const StoragePieChart = ({ data }) => {
   if (!data?.length) return (
     <div style={{ height: '220px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', fontSize: '14px' }}>
@@ -63,7 +63,7 @@ export const StoragePieChart = ({ data }) => {
           <div key={item.name} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <div style={{ width: '10px', height: '10px', borderRadius: '3px', background: item.fill, flexShrink: 0 }} />
             <span style={{ fontSize: '13px', color: 'var(--text)', textTransform: 'capitalize', fontWeight: 500, minWidth: '90px' }}>{item.name}</span>
-            <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>{formatBytes(item.value)}</span>
+            <span className="mono" style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>{formatBytes(item.value)}</span>
           </div>
         ))}
       </div>
@@ -71,7 +71,7 @@ export const StoragePieChart = ({ data }) => {
   );
 };
 
-// â”€â”€ Upload Trend Area Chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Upload Trend Area Chart ───────────────────────────────────────────────────
 const AreaTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -106,8 +106,8 @@ export const UploadTrendChart = ({ data }) => {
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-        <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={10} />
-        <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} tickMargin={10} allowDecimals={false} />
+        <XAxis dataKey="date" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} tickMargin={10} />
+        <YAxis tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} tickMargin={10} allowDecimals={false} />
         <Tooltip content={<AreaTooltip />} />
         <Area type="monotone" dataKey="files" stroke="var(--primary)" strokeWidth={2} fill="url(#colorFiles)" activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--primary)' }} />
       </AreaChart>
@@ -115,7 +115,7 @@ export const UploadTrendChart = ({ data }) => {
   );
 };
 
-// â”€â”€ Horizontal Storage Bar Per Type â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Horizontal Storage Bar Per Type ───────────────────────────────────────────
 export const StorageTypeBar = ({ type, totalSize, count, maxSize }) => {
   const pct = maxSize > 0 ? Math.max((totalSize / maxSize) * 100, 2) : 2;
   const color = TYPE_COLORS[type] || '#94A3B8';
@@ -126,13 +126,13 @@ export const StorageTypeBar = ({ type, totalSize, count, maxSize }) => {
       <div style={{ flex: 1, height: '6px', borderRadius: '4px', background: 'var(--surface-3)', overflow: 'hidden' }}>
         <div style={{ width: `${pct}%`, height: '100%', borderRadius: '4px', background: color, transition: 'width 0.6s ease' }} />
       </div>
-      <span style={{ fontSize: '12px', color: 'var(--text-secondary)', minWidth: '64px', textAlign: 'right', flexShrink: 0 }}>{formatBytes(totalSize)}</span>
-      <span style={{ fontSize: '11px', color: 'var(--text-muted)', minWidth: '48px', textAlign: 'right', flexShrink: 0 }}>{count} file{count !== 1 ? 's' : ''}</span>
+      <span style={{ fontSize: '13px', color: 'var(--text-secondary)', minWidth: '64px', textAlign: 'right', flexShrink: 0 }}>{formatBytes(totalSize)}</span>
+      <span style={{ fontSize: '13px', color: 'var(--text-muted)', minWidth: '48px', textAlign: 'right', flexShrink: 0 }}>{count} file{count !== 1 ? 's' : ''}</span>
     </div>
   );
 };
 
-// â”€â”€ Downloads Bar Chart â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ── Downloads Bar Chart ───────────────────────────────────────────────────────
 const BarTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
@@ -150,15 +150,15 @@ export const TopFilesBarChart = ({ data, dataKey = 'downloadCount', label = 'dow
     </div>
   );
   const chartData = data.map(f => ({
-    name: f.name.length > 18 ? f.name.slice(0, 18) + 'â€¦' : f.name,
+    name: f.name.length > 18 ? f.name.slice(0, 18) + '…' : f.name,
     [dataKey]: f[dataKey],
   }));
   return (
     <ResponsiveContainer width="100%" height={200}>
       <BarChart data={chartData} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
-        <XAxis type="number" tick={{ fill: 'var(--text-muted)', fontSize: 11 }} axisLine={false} tickLine={false} allowDecimals={false} />
-        <YAxis type="category" dataKey="name" tick={{ fill: 'var(--text-secondary)', fontSize: 11 }} axisLine={false} tickLine={false} width={120} />
+        <XAxis type="number" tick={{ fill: 'var(--text-muted)', fontSize: 12 }} axisLine={false} tickLine={false} allowDecimals={false} />
+        <YAxis type="category" dataKey="name" tick={{ fill: 'var(--text-secondary)', fontSize: 12 }} axisLine={false} tickLine={false} width={120} />
         <Tooltip content={<BarTooltip />} />
         <Bar dataKey={dataKey} name={label} fill={color} radius={[0, 4, 4, 0]} maxBarSize={20} />
       </BarChart>

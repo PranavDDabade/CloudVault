@@ -181,7 +181,7 @@ const MoveModal = ({ isOpen, onClose, item, onMove }) => {
             className="btn btn-primary"
             onClick={handleMoveSubmit}
             disabled={moving || loading}
-            style={{ height: '40px', borderRadius: 'var(--radius-button)' }}
+           
           >
             {moving ? 'Moving...' : `Move to ${currentFolderId ? 'Current Folder' : 'Root'}`}
           </button>

@@ -8,6 +8,7 @@ import FolderCard from '../components/files/FolderCard';
 const MoveModal = lazy(() => import('../components/files/MoveModal'));
 const ShareModal = lazy(() => import('../components/sharing/ShareModal'));
 import Modal from '../components/ui/Modal';
+import PageHeader from '../components/ui/PageHeader';
 import { EmptyState, SkeletonCard } from '../components/ui/index.jsx';
 import { fileService } from '../services/fileService';
 import { folderService } from '../services/folderService';
@@ -110,20 +111,10 @@ const Favorites = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 'var(--gap-lg)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(245,158,11,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Star size={20} style={{ color: 'var(--warning)' }} fill="var(--warning)" />
-          </div>
-          <h1 className="text-page-title">Favorites</h1>
-        </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-          {totalCount} starred item{totalCount !== 1 ? 's' : ''}
-        </p>
-      </div>
+      <PageHeader icon={Star} tone="butter" title="Favorites" subtitle={`${totalCount} starred item${totalCount !== 1 ? 's' : ''}`} />
 
       {loading ? (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+        <div className="file-grid">
           {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
         </div>
       ) : totalCount === 0 ? (
@@ -133,20 +124,20 @@ const Favorites = () => {
           description="Star your most important files or folders to access them quickly from here."
           action={
             <motion.button className="btn btn-primary" onClick={openUpload}
-              whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-              style={{ borderRadius: 'var(--radius-button)' }}
+              
+             
             >
               <Upload size={16} /> Upload a file
             </motion.button>
           }
         />
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}>
           {/* Starred Folders */}
           {folders.length > 0 && (
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px' }}>Folders</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+              <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Folders</h2>
+              <div className="folder-grid">
                 {folders.map(folder => (
                   <FolderCard
                     key={folder._id}
@@ -165,8 +156,8 @@ const Favorites = () => {
           {/* Starred Files */}
           {files.length > 0 && (
             <div>
-              <h2 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px' }}>Files</h2>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 'var(--gap-grid)' }}>
+              <h2 style={{ fontSize: '18px', marginBottom: '12px' }}>Files</h2>
+              <div className="file-grid">
                   {files.map(file => (
                     <FileCard key={file._id} file={file}
                       onPreview={setPreviewFile}
@@ -196,7 +187,7 @@ const Favorites = () => {
           />
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setRenameItem(null)}>Cancel</button>
-            <button className="btn btn-primary" onClick={handleRenameSubmit} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>Rename</button>
+            <button className="btn btn-primary" onClick={handleRenameSubmit}>Rename</button>
           </div>
         </div>
       </Modal>

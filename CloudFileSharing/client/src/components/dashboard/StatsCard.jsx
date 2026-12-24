@@ -60,73 +60,22 @@ const AnimatedValue = ({ value }) => {
   return <span ref={ref}>{display}</span>;
 };
 
-const StatsCard = ({ title, value, subtitle, icon: Icon, color, gradient, index = 0 }) => (
+const StatsCard = ({ title, value, subtitle, icon: Icon, tone, index = 0 }) => (
   <motion.div
-    className="card"
-    style={{
-      position: 'relative',
-      overflow: 'hidden',
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      minHeight: '140px',
-    }}
-    initial={{ opacity: 0, y: 20 }}
+    className={`card card-sm ${tone ? `tone tone-${tone}` : ''}`}
+    style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', minHeight: '124px' }}
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ delay: index * 0.08, duration: 0.4 }}
+    transition={{ delay: index * 0.05, duration: 0.3 }}
   >
-    {/* Top Row: Icon top-left, Label top-right */}
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-      {Icon && (
-        <div
-          style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '10px',
-            background: gradient || color || 'rgba(124, 92, 255, 0.1)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#FFFFFF',
-            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
-          }}
-        >
-          <Icon size={18} />
-        </div>
-      )}
-      <span
-        style={{
-          fontSize: '13px',
-          fontWeight: 600,
-          color: 'var(--text-secondary)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.05em',
-        }}
-      >
-        {title}
-      </span>
-    </div>
-
-    {/* Bottom Row: Large number, subtitle underneath */}
-    <div style={{ marginTop: '20px' }}>
-      <p
-        style={{
-          fontSize: '32px',
-          fontWeight: 700,
-          color: 'var(--text)',
-          lineHeight: 1.1,
-          letterSpacing: '-0.02em',
-          marginBottom: '4px',
-        }}
-      >
+    <div style={{ minWidth: 0 }}>
+      <p style={{ fontSize: '14px', fontWeight: 500, color: tone ? 'inherit' : 'var(--text-secondary)' }}>{title}</p>
+      <p style={{ fontFamily: 'var(--font-head)', fontSize: '30px', fontWeight: 600, lineHeight: 1.2, letterSpacing: '-0.02em', whiteSpace: 'nowrap', color: tone ? 'inherit' : 'var(--text)' }}>
         <AnimatedValue value={value} />
       </p>
-      {subtitle && (
-        <p style={{ fontSize: '13px', color: 'var(--text-muted)', fontWeight: 500 }}>
-          {subtitle}
-        </p>
-      )}
+      {subtitle && <p style={{ fontSize: '13px', color: tone ? 'inherit' : 'var(--text-muted)' }}>{subtitle}</p>}
     </div>
+    {Icon && <Icon size={26} strokeWidth={1.75} style={{ flexShrink: 0 }} aria-hidden="true" />}
   </motion.div>
 );
 

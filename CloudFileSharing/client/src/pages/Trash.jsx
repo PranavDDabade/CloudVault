@@ -6,6 +6,7 @@ import { fileService } from '../services/fileService';
 import { folderService } from '../services/folderService';
 import { EmptyState, SkeletonRow } from '../components/ui/index.jsx';
 import Modal from '../components/ui/Modal';
+import PageHeader from '../components/ui/PageHeader';
 import { formatBytes, formatDate } from '../utils/formatters';
 import { getFileIcon } from '../utils/fileIcons';
 import toast from 'react-hot-toast';
@@ -71,38 +72,19 @@ const Trash = () => {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 'var(--gap-lg)', flexWrap: 'wrap', gap: '16px' }}>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
-            <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(239,68,68,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Trash2 size={20} style={{ color: 'var(--error)' }} />
-            </div>
-            <h1 className="text-page-title">Trash</h1>
-          </div>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-            Items are automatically deleted permanently after 30 days
-          </p>
-        </div>
+      <PageHeader icon={Trash2} tone="rose" title="Trash" subtitle={`${items.length} item${items.length !== 1 ? 's' : ''}`}>
         {items.length > 0 && (
-          <button className="btn btn-danger btn-sm" onClick={() => setShowEmptyConfirm(true)} style={{ borderRadius: 'var(--radius-button)', height: '40px' }}>
-            <TrashIcon size={14} /> Empty Trash
+          <button className="btn btn-danger" onClick={() => setShowEmptyConfirm(true)}>
+            <TrashIcon size={16} /> Empty trash
           </button>
         )}
-      </div>
+      </PageHeader>
 
-      {/* Warning banner */}
       {items.length > 0 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          style={{
-            display: 'flex', gap: '12px', alignItems: 'flex-start', padding: '16px',
-            background: 'rgba(245,158,11,0.06)', border: '1px solid rgba(245,158,11,0.2)',
-            borderRadius: '16px', marginBottom: 'var(--gap-lg)',
-          }}>
-          <AlertTriangle size={18} style={{ color: 'var(--warning)', marginTop: '2px', flexShrink: 0 }} />
-          <p style={{ fontSize: '14px', color: 'var(--warning)', lineHeight: 1.5 }}>
-            Items in the trash will be permanently deleted after 30 days. Click 'Restore' to recover items.
-          </p>
-        </motion.div>
+        <div className="card card-sm tone tone-butter" style={{ display: 'flex', gap: '12px', alignItems: 'center', marginBottom: 'var(--gap-grid)', padding: '14px 20px' }}>
+          <AlertTriangle size={18} style={{ flexShrink: 0 }} />
+          <p style={{ fontSize: '14px' }}>Items stay here until you restore them or delete them forever.</p>
+        </div>
       )}
 
       {loading ? (
@@ -115,7 +97,7 @@ const Trash = () => {
             {items.map((item, idx) => {
               const isFolder = item.isFolder;
               const fileIcon = isFolder
-                ? { bg: 'rgba(124, 92, 255, 0.1)', color: item.color || 'var(--primary)' }
+                ? { bg: 'var(--sky)', color: item.color || 'var(--primary)' }
                 : getFileIcon(item);
               
               const LIcon = isFolder
@@ -130,24 +112,24 @@ const Trash = () => {
                   transition={{ delay: idx * 0.04 }}
                   className="table-row"
                 >
-                  <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                     <LIcon size={20} style={{ color: fileIcon.color }} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0, marginLeft: '16px' }}>
                     <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
                       {item.name}
                     </p>
-                    <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                       {!isFolder && `${formatBytes(item.size)} · `}Deleted {formatDate(item.deletedAt)}
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '12px', marginLeft: '16px' }}>
+                  <div className="row-actions">
                     <button onClick={() => handleRestore(item)}
-                      className="btn btn-secondary btn-sm" style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}>
+                      className="btn btn-secondary btn-sm">
                       <RotateCcw size={14} /> Restore
                     </button>
                     <button onClick={() => handlePermanentDelete(item)}
-                      className="btn btn-danger btn-sm" style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}>
+                      className="btn btn-danger btn-sm">
                       <TrashIcon size={14} /> Delete Forever
                     </button>
                   </div>
@@ -166,7 +148,7 @@ const Trash = () => {
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
             <button className="btn btn-secondary" onClick={() => setShowEmptyConfirm(false)}>Cancel</button>
-            <button className="btn btn-danger" onClick={handleEmptyTrash} style={{ height: '40px', borderRadius: 'var(--radius-button)' }}>
+            <button className="btn btn-danger" onClick={handleEmptyTrash}>
               <TrashIcon size={14} /> Yes, Empty Trash
             </button>
           </div>

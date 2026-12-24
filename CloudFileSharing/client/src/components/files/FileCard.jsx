@@ -10,7 +10,7 @@ import { getFileIcon } from '../../utils/fileIcons';
 import { fileService } from '../../services/fileService';
 import toast from 'react-hot-toast';
 
-const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPreview, onDuplicate, onMove, selected, onSelect, highlighted }) => {
+const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPreview, onDuplicate, onMove, selected, onSelect, highlighted, compact = false }) => {
   const [showMenu, setShowMenu] = useState(false);
   const [menuPos, setMenuPos] = useState({ x: 0, y: 0 });
 
@@ -51,142 +51,131 @@ const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPrevi
     }
   };
 
-  const isImage = file.mimeType?.startsWith('image/');
-  const isVideo = file.mimeType?.startsWith('video/');
-  const isPdf = file.mimeType === 'application/pdf';
+  const isImage = file.mimeType?.startsWith('image/') && file.previewUrl;
+  const isVideo = file.mimeType?.startsWith('video/') && file.previewUrl;
+  const isPdf = file.mimeType === 'application/pdf' && file.previewUrl;
+
+  const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')]
+    || LucideIcons.File;
+
+  const openMenu = (e) => {
+    e.stopPropagation();
+    positionMenu(e.clientX, e.clientY);
+    setShowMenu(true);
+  };
+  const act = (fn) => (e) => { e.stopPropagation(); fn(); };
+
+  const starButton = (
+    <button
+      type="button"
+      className={`icon-btn ${file.isFavorite ? 'starred' : ''}`}
+      onClick={act(() => onToggleFavorite?.(file._id))}
+      aria-label={file.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+      title={file.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+    >
+      <Star size={16} fill={file.isFavorite ? 'currentColor' : 'none'} />
+    </button>
+  );
+  const quickActions = (
+    <>
+      <button type="button" className="icon-btn" onClick={act(() => onPreview?.(file))} aria-label="Preview" title="Preview"><Eye size={16} /></button>
+      <button type="button" className="icon-btn" onClick={act(() => onShare?.(file))} aria-label="Share" title="Share"><Share2 size={16} /></button>
+      <button type="button" className="icon-btn" onClick={act(handleDownload)} aria-label="Download" title="Download"><Download size={16} /></button>
+    </>
+  );
+  const moreButton = (
+    <button type="button" className="icon-btn" onClick={openMenu} aria-label="More actions" title="More actions"><MoreVertical size={16} /></button>
+  );
 
   return (
     <>
-      <motion.div
-        className={`file-card ${selected ? 'card-selected' : ''}`}
-        data-file-id={file._id}
-        style={{ userSelect: 'none', ...(highlighted ? { boxShadow: '0 0 0 2px var(--primary), 0 4px 20px rgba(124, 92, 255, 0.4)' } : {}) }}
-        onContextMenu={handleContextMenu}
-        onClick={() => onSelect?.(file._id)}
-        onDoubleClick={() => onPreview?.(file)}
-        layout
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.9 }}
-        whileHover={{ y: -4, boxShadow: '0 12px 40px rgba(0,0,0,0.4), 0 0 30px rgba(124,58,237,0.08)' }}
-        transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-      >
-        {/* Thumbnail / Icon */}
-        <div style={{
-          height: '110px', borderRadius: '12px', marginBottom: '14px',
-          overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: `linear-gradient(135deg, ${fileIcon.bg}, rgba(124,58,237,0.05))`,
-          position: 'relative',
-          border: '1px solid rgba(124,58,237,0.1)',
-        }}>
-          {/* Default Icon in the background */}
-          {(() => {
-            const LIcon = LucideIcons[fileIcon.icon.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('')]
-              || LucideIcons.File;
-            return (
-              <motion.div whileHover={{ scale: 1.1, rotate: 5 }} transition={{ duration: 0.2 }}>
-                <LIcon size={42} style={{ color: fileIcon.color, filter: `drop-shadow(0 4px 12px ${fileIcon.color}40)` }} />
-              </motion.div>
-            );
-          })()}
-
-          {/* Absolute overlay preview elements */}
-          {isImage && (
-            <img
-              src={file.previewUrl}
-              alt={file.name}
-              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-              loading="lazy"
-              onError={(e) => { e.target.style.display = 'none'; }}
-            />
-          )}
-          {isVideo && (
-            <video
-              src={file.previewUrl}
-              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-              muted
-              preload="metadata"
-              onError={(e) => { e.target.style.display = 'none'; }}
-            />
-          )}
-          {isPdf && (
-            <iframe
-              src={`${file.previewUrl}#toolbar=0&navpanes=0&scrollbar=0`}
-              style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 'none', pointerEvents: 'none' }}
-              scrolling="no"
-            />
-          )}
-
-          {/* Favorite star */}
-          <motion.button
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.9 }}
-            onClick={(e) => { e.stopPropagation(); onToggleFavorite?.(file._id); }}
-            style={{
-              position: 'absolute', top: '8px', right: '8px',
-              background: 'rgba(0,0,0,0.5)', backdropFilter: 'blur(4px)',
-              borderRadius: '8px', padding: '5px',
-              border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer',
-              color: file.isFavorite ? '#FCD34D' : 'rgba(255,255,255,0.6)',
-              transition: 'all 0.2s',
-            }}
-          >
-            <Star size={14} fill={file.isFavorite ? '#FCD34D' : 'none'} style={{ filter: file.isFavorite ? 'drop-shadow(0 0 8px rgba(252,211,77,0.5))' : 'none' }} />
-          </motion.button>
-
-          {/* Shared badge */}
-          {file.isShared && (
-            <div style={{
-              position: 'absolute', top: '8px', left: '8px',
-              background: 'linear-gradient(135deg, #7C3AED, #2DD4BF)',
-              borderRadius: '6px',
-              padding: '3px 8px', fontSize: '10px', color: 'white', fontWeight: 700,
-              boxShadow: '0 2px 10px rgba(124,58,237,0.4)',
-            }}>
-              Shared
+      {compact ? (
+        <div
+          className="item-row"
+          data-file-id={file._id}
+          onContextMenu={handleContextMenu}
+          onDoubleClick={() => onPreview?.(file)}
+        >
+          <LIcon size={20} style={{ color: fileIcon.color, flexShrink: 0 }} />
+          <div className="grow">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+              <span className="item-name" title={file.name}>{file.name}</span>
+              {file.isShared && <span className="badge badge-primary" style={{ padding: '1px 8px' }}>Shared</span>}
             </div>
-          )}
-        </div>
-
-        {/* File info */}
-        <div style={{ flex: 1 }}>
-          <p style={{
-            fontSize: '15px', fontWeight: 600, color: 'var(--text)',
-            marginBottom: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
-          }}>
-            {truncateFilename(file.name, 25)}
-          </p>
-          <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
-            {formatBytes(file.size)} · {formatDate(file.createdAt)}
-          </p>
-        </div>
-
-        {/* Action row */}
-        <div className="flex items-center justify-between mt-4 pt-3"
-          style={{ borderTop: '1px solid var(--border)' }}>
-          <div className="flex gap-1">
-            <motion.button whileHover={{ scale: 1.1, background: 'rgba(124,58,237,0.1)' }} onClick={(e) => { e.stopPropagation(); handleDownload(); }}
-              className="btn btn-ghost btn-sm" style={{ padding: '6px', borderRadius: '6px' }} data-tooltip="Download">
-              <Download size={14} />
-            </motion.button>
-            <motion.button whileHover={{ scale: 1.1, background: 'rgba(124,58,237,0.1)' }} onClick={(e) => { e.stopPropagation(); onShare?.(file); }}
-              className="btn btn-ghost btn-sm" style={{ padding: '6px', borderRadius: '6px' }} data-tooltip="Share">
-              <Share2 size={14} />
-            </motion.button>
-            <motion.button whileHover={{ scale: 1.1, background: 'rgba(124,58,237,0.1)' }} onClick={(e) => { e.stopPropagation(); onPreview?.(file); }}
-              className="btn btn-ghost btn-sm" style={{ padding: '6px', borderRadius: '6px' }} data-tooltip="Preview">
-              <Eye size={14} />
-            </motion.button>
+            <p className="item-meta"><span className="mono">{formatBytes(file.size)}</span> · {formatDate(file.createdAt)}</p>
           </div>
-          <motion.button
-            whileHover={{ scale: 1.1, background: 'rgba(124,58,237,0.1)' }}
-            onClick={(e) => { e.stopPropagation(); positionMenu(e.clientX, e.clientY); setShowMenu(true); }}
-            className="btn btn-ghost btn-sm" style={{ padding: '6px', borderRadius: '6px' }}
-          >
-            <MoreVertical size={14} />
-          </motion.button>
+          <div style={{ display: 'flex' }}>
+            {starButton}
+            <span className="hidden sm:contents">{quickActions}</span>
+            {moreButton}
+          </div>
         </div>
-      </motion.div>
+      ) : (
+        <motion.div
+          className={`file-card ${selected ? 'card-selected' : ''}`}
+          data-file-id={file._id}
+          style={{ userSelect: 'none', padding: '12px', ...(highlighted ? { boxShadow: '0 0 0 2px var(--primary)' } : {}) }}
+          onContextMenu={handleContextMenu}
+          onClick={() => onSelect?.(file._id)}
+          onDoubleClick={() => onPreview?.(file)}
+          layout
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <div style={{
+            height: '124px', borderRadius: 'var(--radius-inner)', marginBottom: '12px',
+            overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: fileIcon.bg, position: 'relative',
+          }}>
+            <LIcon size={40} strokeWidth={1.6} style={{ color: fileIcon.color }} />
+            {isImage && (
+              <img
+                src={file.previewUrl}
+                alt={file.name}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                loading="lazy"
+                onError={(e) => { e.target.style.display = 'none'; }}
+              />
+            )}
+            {isVideo && (
+              <video
+                src={file.previewUrl}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                muted
+                preload="metadata"
+                onError={(e) => { e.target.style.display = 'none'; }}
+              />
+            )}
+            {isPdf && (
+              <iframe
+                src={`${file.previewUrl}#toolbar=0&navpanes=0&scrollbar=0`}
+                title={file.name}
+                tabIndex={-1}
+                style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', pointerEvents: 'none' }}
+                scrolling="no"
+              />
+            )}
+            <div style={{ position: 'absolute', top: '8px', right: '8px', background: 'var(--surface)', borderRadius: '10px', boxShadow: 'var(--shadow-sm)' }}>
+              {starButton}
+            </div>
+            {file.isShared && (
+              <span className="badge badge-primary" style={{ position: 'absolute', top: '8px', left: '8px' }}>Shared</span>
+            )}
+          </div>
+
+          <div style={{ flex: 1, padding: '0 4px', minWidth: 0 }}>
+            <p className="item-name" style={{ fontSize: '15px' }} title={file.name}>{truncateFilename(file.name, 25)}</p>
+            <p className="item-meta"><span className="mono">{formatBytes(file.size)}</span> · {formatDate(file.createdAt)}</p>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
+            <div style={{ display: 'flex' }}>{quickActions}</div>
+            {moreButton}
+          </div>
+        </motion.div>
+      )}
 
       {/* Context Menu */}
       <AnimatePresence>
@@ -213,12 +202,12 @@ const FileCard = ({ file, onDelete, onToggleFavorite, onRename, onShare, onPrevi
               <button className="context-menu-item" onClick={() => { onRename?.(file); setShowMenu(false); }}>
                 <Edit2 size={14} /> Rename
               </button>
-              <button className="context-menu-item" onClick={() => { onDuplicate?.(file._id); setShowMenu(false); }}>
+              {onDuplicate && <button className="context-menu-item" onClick={() => { onDuplicate?.(file._id); setShowMenu(false); }}>
                 <Copy size={14} /> Duplicate
-              </button>
-              <button className="context-menu-item" onClick={() => { onMove?.(file); setShowMenu(false); }}>
+              </button>}
+              {onMove && <button className="context-menu-item" onClick={() => { onMove?.(file); setShowMenu(false); }}>
                 <FolderInput size={14} /> Move
-              </button>
+              </button>}
               <div style={{ height: '1px', background: 'var(--border)', margin: '4px 0' }} />
               <button className="context-menu-item danger"
                 onClick={() => { onDelete?.(file._id); setShowMenu(false); }}>

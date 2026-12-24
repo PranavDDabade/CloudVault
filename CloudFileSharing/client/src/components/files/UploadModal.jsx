@@ -58,12 +58,11 @@ const UploadModal = ({ isOpen, onClose, folderId, onSuccess }) => {
               <div style={{
                 background: 'var(--surface-2)', borderRadius: '16px',
                 border: '1px solid var(--border)', overflow: 'hidden',
-                boxShadow: 'inset 0 2px 10px rgba(0,0,0,0.1)',
               }}>
                 <div style={{
                   padding: '12px 16px', borderBottom: '1px solid var(--border)',
                   fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary)',
-                  background: 'rgba(124,58,237,0.03)',
+                  
                 }}>
                   {selectedFiles.length} file(s) selected
                 </div>
@@ -83,7 +82,7 @@ const UploadModal = ({ isOpen, onClose, folderId, onSuccess }) => {
                     >
                       <div style={{
                         width: '32px', height: '32px', borderRadius: '8px',
-                        background: 'rgba(124,58,237,0.1)', display: 'flex',
+                        background: 'rgba(var(--primary-rgb), 0.1)', display: 'flex',
                         alignItems: 'center', justifyContent: 'center',
                       }}>
                         <File size={16} style={{ color: 'var(--primary)', flexShrink: 0 }} />
@@ -101,8 +100,7 @@ const UploadModal = ({ isOpen, onClose, folderId, onSuccess }) => {
                       </div>
                       {!uploading && (
                         <motion.button
-                          whileHover={{ scale: 1.1, background: 'rgba(239,68,68,0.1)' }}
-                          onClick={() => removeFile(idx)}
+                                                    onClick={() => removeFile(idx)}
                           className="btn btn-ghost btn-sm"
                           style={{ padding: '6px', borderRadius: '6px' }}
                         >
@@ -152,20 +150,13 @@ const UploadModal = ({ isOpen, onClose, folderId, onSuccess }) => {
 
         {/* Action buttons */}
         <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end', marginTop: '8px' }}>
-          <motion.button whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} className="btn btn-secondary" onClick={handleClose} disabled={uploading}>
+          <motion.button className="btn btn-secondary" onClick={handleClose} disabled={uploading}>
             Cancel
           </motion.button>
           <motion.button
             className="btn btn-primary"
             onClick={handleUpload}
             disabled={selectedFiles.length === 0 || uploading}
-            whileHover={!(selectedFiles.length === 0 || uploading) ? { scale: 1.02, boxShadow: '0 6px 20px rgba(124,58,237,0.4)' } : {}}
-            whileTap={!(selectedFiles.length === 0 || uploading) ? { scale: 0.98 } : {}}
-            style={{
-              background: 'linear-gradient(135deg, #7C3AED, #2DD4BF)',
-              backgroundSize: '200% 200%',
-              animation: 'gradientShift 4s ease infinite',
-            }}
           >
             {uploading ? (
               <><div className="animate-spin" style={{ width: 16, height: 16, border: '2px solid rgba(255,255,255,0.3)', borderTopColor: 'white', borderRadius: '50%' }} /> Uploading...</>

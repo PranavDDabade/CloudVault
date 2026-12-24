@@ -4,6 +4,8 @@ import { Share2, Link2, Download, Eye } from 'lucide-react';
 import * as LucideIcons from 'lucide-react';
 import { shareService } from '../services/shareService';
 import { EmptyState, SkeletonRow } from '../components/ui/index.jsx';
+import PageHeader from '../components/ui/PageHeader';
+import Segmented from '../components/ui/Segmented';
 const FilePreview = lazy(() => import('../components/files/FilePreview'));
 import { formatBytes, formatDate, formatShortDate } from '../utils/formatters';
 import { getFileIcon } from '../utils/fileIcons';
@@ -59,40 +61,21 @@ const SharedFiles = () => {
 
   return (
     <div>
-      <div style={{ marginBottom: 'var(--gap-lg)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px' }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'rgba(124,92,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <Share2 size={20} style={{ color: 'var(--primary)' }} />
-          </div>
-          <h1 className="text-page-title">Shared Files</h1>
-        </div>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>
-          {tab === 'mine' ? `${myShares.length} links shared by you` : `${sharedWithMe.length} links shared with you`}
-        </p>
-      </div>
-
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: '4px', background: 'var(--bg-elevated)', padding: '4px', borderRadius: '12px', border: '1px solid var(--border)', marginBottom: 'var(--gap-lg)', width: 'fit-content' }}>
-        {[{ id: 'mine', label: `Shared by Me (${myShares.length})` }, { id: 'with-me', label: `Shared with Me (${sharedWithMe.length})` }].map(({ id, label }) => (
-          <button
-            key={id}
-            onClick={() => setTab(id)}
-            style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: 600,
-              cursor: 'pointer',
-              border: 'none',
-              transition: 'all 0.2s',
-              background: tab === id ? 'var(--surface)' : 'transparent',
-              color: tab === id ? 'var(--text-primary)' : 'var(--text-secondary)',
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <PageHeader
+        icon={Share2}
+        tone="lilac"
+        title="Shared Files"
+        subtitle={tab === 'mine'
+          ? `${myShares.length} link${myShares.length !== 1 ? 's' : ''} shared by you`
+          : `${sharedWithMe.length} link${sharedWithMe.length !== 1 ? 's' : ''} shared with you`}
+      >
+        <Segmented
+          label="Which shares to show"
+          value={tab}
+          onChange={setTab}
+          options={[{ id: 'mine', label: `By me (${myShares.length})` }, { id: 'with-me', label: `With me (${sharedWithMe.length})` }]}
+        />
+      </PageHeader>
 
       {loading ? (
         <div>{[...Array(4)].map((_, i) => <SkeletonRow key={i} />)}</div>
@@ -106,7 +89,7 @@ const SharedFiles = () => {
             if (!item) return null;
             
             const fileIcon = isFolder
-              ? { bg: 'rgba(124, 92, 255, 0.1)', color: item.color || 'var(--primary)' }
+              ? { bg: 'var(--sky)', color: item.color || 'var(--primary)' }
               : getFileIcon(item);
               
             const LIcon = isFolder
@@ -129,37 +112,37 @@ const SharedFiles = () => {
                   }
                 }}
               >
-                <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <LIcon size={20} style={{ color: fileIcon.color }} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0, marginLeft: '16px' }}>
                   <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
                     {item.name}
                   </p>
-                  <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                     {isFolder ? 'Folder' : formatBytes(item.size)}
                     {tab === 'with-me' && share.sharedBy && ` · From ${share.sharedBy.name}`}
                     {share.expiresAt && ` · Expires ${formatShortDate(share.expiresAt)}`}
                   </p>
                 </div>
                 {/* Permissions */}
-                <div style={{ display: 'flex', gap: '8px', marginHorizontal: '16px' }}>
-                  {share.permissions?.canView && <span className="badge badge-primary" style={{ fontSize: '10px', height: '24px' }}><Eye size={11} style={{ marginRight: '4px' }} /> View</span>}
-                  {share.permissions?.canDownload && <span className="badge badge-success" style={{ fontSize: '10px', height: '24px' }}><Download size={11} style={{ marginRight: '4px' }} /> DL</span>}
+                <div className="row-badges">
+                  {share.permissions?.canView && <span className="badge badge-primary"><Eye size={13} /> View</span>}
+                  {share.permissions?.canDownload && <span className="badge badge-success"><Download size={13} /> Download</span>}
                 </div>
                 {/* Stats */}
-                <div style={{ fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'right', minWidth: '100px', marginRight: '24px' }}>
+                <div className="row-stats" style={{ fontSize: '14px' }}>
                   <p style={{ fontWeight: 600, color: 'var(--text)' }}>{share.accessCount || 0} views</p>
-                  <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{formatDate(share.createdAt)}</p>
+                  <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{formatDate(share.createdAt)}</p>
                 </div>
                 {/* Actions */}
-                <div style={{ display: 'flex', gap: '12px' }}>
+                <div className="row-actions">
                   {tab === 'mine' && (
                     <>
-                      <button onClick={() => copyLink(share)} className="btn btn-secondary btn-sm" style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}>
+                      <button onClick={() => copyLink(share)} className="btn btn-secondary btn-sm">
                         <Link2 size={14} /> {copiedId === share._id ? 'Copied!' : 'Copy Link'}
                       </button>
-                      <button onClick={() => disableShare(share._id)} className="btn btn-danger btn-sm" style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}>
+                      <button onClick={() => disableShare(share._id)} className="btn btn-danger btn-sm">
                         Disable
                       </button>
                     </>
@@ -168,7 +151,7 @@ const SharedFiles = () => {
                     <button 
                       onClick={() => isFolder ? toast.success('Open the link in your browser to view this folder!') : setPreviewFile(item)} 
                       className="btn btn-secondary btn-sm" 
-                      style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}
+                     
                     >
                       <Eye size={14} /> {isFolder ? 'View Folder' : 'View File'}
                     </button>

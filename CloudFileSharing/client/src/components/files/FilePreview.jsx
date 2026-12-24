@@ -114,7 +114,7 @@ const FilePreview = ({ file, isOpen, onClose, onToggleFavorite, onShare }) => {
                   </>
                 )}
                 <button onClick={() => onToggleFavorite?.(file._id)} className="btn btn-ghost btn-sm" style={{ padding: '6px' }}>
-                  <Star size={16} fill={file.isFavorite ? '#FCD34D' : 'none'} style={{ color: file.isFavorite ? '#FCD34D' : undefined }} />
+                  <Star size={16} fill={file.isFavorite ? 'var(--star)' : 'none'} style={{ color: file.isFavorite ? 'var(--star)' : undefined }} />
                 </button>
                 <button onClick={() => onShare?.(file)} className="btn btn-ghost btn-sm" style={{ padding: '6px' }}>
                   <Share2 size={16} />
@@ -136,7 +136,7 @@ const FilePreview = ({ file, isOpen, onClose, onToggleFavorite, onShare }) => {
               alignItems: isPdf ? 'stretch' : 'center',
               justifyContent: 'center',
               minHeight: '300px',
-              background: '#000a14',
+              background: 'var(--surface-2)',
               width: '100%'
             }}>
               {isImage && (

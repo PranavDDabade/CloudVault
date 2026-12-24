@@ -30,7 +30,7 @@ const DashboardLayout = () => {
         />
 
         <motion.main
-          style={{ padding: '24px', minHeight: 'calc(100vh - 64px)', position: 'relative', zIndex: 1 }}
+          style={{ padding: 'clamp(16px, 2vw, 24px)', minHeight: 'calc(100vh - 68px)', maxWidth: '1440px', margin: '0 auto', position: 'relative', zIndex: 1 }}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}

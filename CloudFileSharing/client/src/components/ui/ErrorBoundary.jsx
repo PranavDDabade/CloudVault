@@ -1,4 +1,4 @@
-﻿import { Component } from 'react';
+import { Component } from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 
@@ -41,7 +41,7 @@ class ErrorBoundary extends Component {
             >
               <AlertTriangle size={36} style={{ color: 'var(--error, #EF4444)' }} />
             </motion.div>
-            <h2 style={{ fontFamily: "'Space Grotesk', sans-serif", fontSize: '22px', fontWeight: 700, color: 'var(--text)', marginBottom: '10px' }}>
+            <h2 style={{ fontSize: '22px', fontWeight: 700, color: 'var(--text)', marginBottom: '10px' }}>
               Something went wrong
             </h2>
             <p style={{ color: 'var(--text-secondary)', fontSize: '14px', lineHeight: 1.6, marginBottom: '20px' }}>

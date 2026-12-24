@@ -45,7 +45,7 @@ const SharedWithMeTab = () => {
           if (!item) return null;
           
           const fileIcon = isFolder
-            ? { bg: 'rgba(124, 92, 255, 0.1)', color: item.color || 'var(--primary)' }
+            ? { bg: 'var(--sky)', color: item.color || 'var(--primary)' }
             : getFileIcon(item);
             
           const LIcon = isFolder
@@ -62,35 +62,35 @@ const SharedWithMeTab = () => {
               style={{ cursor: 'pointer', userSelect: 'none' }}
               onDoubleClick={() => window.open(`/#/share/${share.token}`, '_blank')}
             >
-              <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: fileIcon.bg, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                 <LIcon size={20} style={{ color: fileIcon.color }} />
               </div>
               <div style={{ flex: 1, minWidth: 0, marginLeft: '16px' }}>
                 <p style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginBottom: '2px' }}>
                   {item.name}
                 </p>
-                <p style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>
                   {isFolder ? 'Folder' : formatBytes(item.size)}
                   {share.sharedBy && ` · From ${share.sharedBy.name}`}
                   {share.expiresAt && ` · Expires ${formatShortDate(share.expiresAt)}`}
                 </p>
               </div>
               {/* Permissions */}
-              <div style={{ display: 'flex', gap: '8px', marginHorizontal: '16px' }}>
-                {share.permissions?.canView && <span className="badge badge-primary" style={{ fontSize: '10px', height: '24px' }}><Eye size={11} style={{ marginRight: '4px' }} /> View</span>}
-                {share.permissions?.canDownload && <span className="badge badge-success" style={{ fontSize: '10px', height: '24px' }}><Download size={11} style={{ marginRight: '4px' }} /> DL</span>}
+              <div className="row-badges">
+                {share.permissions?.canView && <span className="badge badge-primary"><Eye size={13} /> View</span>}
+                {share.permissions?.canDownload && <span className="badge badge-success"><Download size={13} /> Download</span>}
               </div>
               {/* Stats */}
-              <div style={{ fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'right', minWidth: '100px', marginRight: '24px' }}>
+              <div className="row-stats" style={{ fontSize: '14px' }}>
                 <p style={{ fontWeight: 600, color: 'var(--text)' }}>{share.accessCount || 0} views</p>
-                <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{formatDate(share.createdAt)}</p>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>{formatDate(share.createdAt)}</p>
               </div>
               {/* Actions */}
-              <div style={{ display: 'flex', gap: '12px' }}>
+              <div className="row-actions">
                 <button 
                   onClick={() => isFolder ? toast.success('Open the link in your browser to view this folder!') : setPreviewFile(item)} 
                   className="btn btn-secondary btn-sm" 
-                  style={{ height: '36px', fontSize: '13px', borderRadius: 'var(--radius-button)' }}
+                 
                 >
                   <Eye size={14} /> {isFolder ? 'View Folder' : 'View File'}
                 </button>

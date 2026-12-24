@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Camera, Save, Lock, Eye, EyeOff, HardDrive, User, Mail, Shield } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
+import PageHeader from '../components/ui/PageHeader';
 import { Avatar } from '../components/ui/index.jsx';
 import api from '../services/api';
 import toast from 'react-hot-toast';
@@ -74,55 +75,26 @@ const Profile = () => {
   ];
 
   return (
-    <div style={{ maxWidth: '1000px', margin: '0 auto' }}>
-      <div style={{ marginBottom: 'var(--gap-lg)' }}>
-        <h1 className="text-page-title" style={{ marginBottom: '8px' }}>Account Settings</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '15px' }}>Configure your personal preferences, details, and security parameters.</p>
-      </div>
+    <div>
+      <PageHeader title="Account" subtitle="Your details, password and storage" />
 
-      {/* Sidebar Layout for Settings pages */}
-      <div style={{ display: 'flex', gap: 'var(--gap-lg)', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        
-        {/* Local sidebar navigation */}
-        <div style={{
-          width: '240px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '8px',
-          flexShrink: 0,
-        }}>
-          {TABS.map(({ id, label, icon: Icon }) => {
-            const isActive = tab === id;
-            return (
-              <button
-                key={id}
-                onClick={() => setTab(id)}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  border: 'none',
-                  background: isActive ? 'var(--surface)' : 'transparent',
-                  color: isActive ? 'var(--primary)' : 'var(--text-secondary)',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '14px',
-                  textAlign: 'left',
-                  transition: 'var(--transition-fast)',
-                }}
-                className={isActive ? '' : 'hover-text-theme'}
-              >
-                <Icon size={16} />
-                <span>{label}</span>
-              </button>
-            );
-          })}
+      <div className="split">
+        <div className="card split-menu" role="group" aria-label="Account sections">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`${tab === id ? 'active' : ''}`}
+              aria-pressed={tab === id}
+              onClick={() => setTab(id)}
+            >
+              <Icon size={17} />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Content Panel */}
-        <div style={{ flex: 1, minWidth: '320px' }}>
+        <div style={{ minWidth: 0 }}>
           <AnimatePresence mode="wait">
             {/* Profile Tab */}
             {tab === 'profile' && (
@@ -136,38 +108,31 @@ const Profile = () => {
               >
                 {/* Avatar upload */}
                 <div style={{
-                  display: 'flex', alignItems: 'center', gap: '24px', marginBottom: '32px',
-                  paddingBottom: '32px', borderBottom: '1px solid var(--border)'
+                  display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px', flexWrap: 'wrap',
+                  paddingBottom: '24px', borderBottom: '1px solid var(--border)'
                 }}>
                   <div style={{ position: 'relative' }}>
-                    <div style={{
-                      padding: '4px', borderRadius: '50%',
-                      background: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))'
-                    }}>
-                      <div style={{ borderRadius: '50%', border: '4px solid var(--surface)', overflow: 'hidden', display: 'flex' }}>
-                        <Avatar src={user?.avatar} name={user?.name} size={80} />
-                      </div>
-                    </div>
+                    <Avatar src={user?.avatar} name={user?.name} size={88} />
                     <motion.button
                       whileHover={{ scale: 1.1 }}
-                      whileTap={{ scale: 0.9 }}
+                      
                       onClick={() => fileRef.current?.click()}
+                      aria-label="Change photo"
                       style={{
                         position: 'absolute', bottom: 0, right: 0, width: '32px', height: '32px',
-                        borderRadius: '50%', background: 'linear-gradient(135deg, var(--gradient-start), var(--gradient-end))',
+                        borderRadius: '50%', background: 'var(--ink)', color: 'var(--on-ink)',
                         border: '3px solid var(--surface)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
                       }}
                     >
-                      <Camera size={14} color="white" />
+                      <Camera size={14} />
                     </motion.button>
                     <input ref={fileRef} type="file" accept="image/*" onChange={handleAvatarUpload} style={{ display: 'none' }} />
                   </div>
                   <div>
                     <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--text)', marginBottom: '4px' }}>{user?.name}</h2>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '14px', marginBottom: '12px' }}>{user?.email}</p>
-                    <span className="badge badge-primary">
+                    <span className="badge badge-primary" style={{ textTransform: 'capitalize' }}>
                       {user?.plan || 'Free'} Plan
                     </span>
                   </div>
@@ -193,7 +158,7 @@ const Profile = () => {
                   </div>
 
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
-                    <button type="submit" className="btn btn-primary" disabled={saving} style={{ borderRadius: 'var(--radius-button)' }}>
+                    <button type="submit" className="btn btn-primary" disabled={saving}>
                       <Save size={16} /> {saving ? 'Saving...' : 'Save Profile'}
                     </button>
                   </div>
@@ -213,7 +178,7 @@ const Profile = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <Shield size={20} style={{ color: 'var(--primary)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Change Password</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Change Password</h2>
                 </div>
 
                 <form onSubmit={passSubmit(onPasswordChange)} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -238,7 +203,7 @@ const Profile = () => {
                   ))}
                   
                   <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '12px' }}>
-                    <button type="submit" className="btn btn-primary" disabled={saving} style={{ borderRadius: 'var(--radius-button)' }}>
+                    <button type="submit" className="btn btn-primary" disabled={saving}>
                       <Lock size={16} /> {saving ? 'Updating...' : 'Update Password'}
                     </button>
                   </div>
@@ -258,7 +223,7 @@ const Profile = () => {
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px', paddingBottom: '16px', borderBottom: '1px solid var(--border)' }}>
                   <HardDrive size={20} style={{ color: 'var(--primary)' }} />
-                  <h2 style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>Storage Allocation</h2>
+                  <h2 style={{ fontSize: '20px', color: 'var(--text)' }}>Storage Allocation</h2>
                 </div>
 
                 <div style={{ marginBottom: '32px' }}>
@@ -266,7 +231,7 @@ const Profile = () => {
                     <span style={{ fontSize: '15px', color: 'var(--text)', fontWeight: 600 }}>
                       {formatBytes(user?.storageUsed || 0)} Used
                     </span>
-                    <span style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>
+                    <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
                       of {formatBytes(user?.storageLimit || 0)} total ({storagePercent}%)
                     </span>
                   </div>
@@ -276,18 +241,15 @@ const Profile = () => {
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '12px' }}>
                   {[
-                    { label: 'Tier Plan', value: `${user?.plan || 'Free'} Tier`, icon: User, color: 'var(--primary)' },
-                    { label: 'Volume Limit', value: formatBytes(user?.storageLimit || 0), icon: HardDrive, color: 'var(--success)' },
-                    { label: 'Space Available', value: formatBytes((user?.storageLimit || 0) - (user?.storageUsed || 0)), icon: Shield, color: '#60A5FA' },
-                  ].map(({ label, value, icon: Icon, color }) => (
-                    <div key={label} style={{ background: 'var(--bg-elevated)', borderRadius: '16px', padding: '16px', border: '1px solid var(--border)' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                        <Icon size={14} style={{ color }} />
-                        <p style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>{label}</p>
-                      </div>
-                      <p style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text)' }}>{value}</p>
+                    { label: 'Plan', value: user?.plan || 'Free', tone: 'lilac' },
+                    { label: 'Total space', value: formatBytes(user?.storageLimit || 0), tone: 'sky' },
+                    { label: 'Free space', value: formatBytes(Math.max((user?.storageLimit || 0) - (user?.storageUsed || 0), 0)), tone: 'mint' },
+                  ].map(({ label, value, tone }) => (
+                    <div key={label} className={`tone tone-${tone}`} style={{ borderRadius: 'var(--radius-inner)', padding: '16px' }}>
+                      <p style={{ fontSize: '14px' }}>{label}</p>
+                      <p style={{ fontFamily: 'var(--font-head)', fontSize: '22px', fontWeight: 600, textTransform: 'capitalize' }}>{value}</p>
                     </div>
                   ))}
                 </div>
